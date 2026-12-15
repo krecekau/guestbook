@@ -43,11 +43,22 @@
     const API_URL = urlParams.get('api') || localStorage.getItem('gas_api_url') || DEFAULT_API_URL;
     let waktuTerakhir = '';
 
+    function callApi(paramsObj) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'gas_w_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        paramsObj.callback = cbName;
+        const query = new URLSearchParams(paramsObj).toString();
+        const script = document.createElement('script');
+        window[cbName] = function(data) { delete window[cbName]; script.remove(); resolve(data); };
+        script.onerror = function() { delete window[cbName]; script.remove(); reject(); };
+        script.src = API_URL + '?' + query;
+        document.body.appendChild(script);
+      });
+    }
+
     async function cekTamuTerakhir() {
-      if (!API_URL) return;
       try {
-        const res = await fetch(API_URL + '?action=last');
-        const data = await res.json();
+        const data = await callApi({ action: 'last' });
         if (data.status === 'OK') {
           document.getElementById('acara').innerText = data.info.namaAcara;
           document.getElementById('pesan').innerText = data.info.pesanWelcome;
@@ -62,9 +73,7 @@
             setTimeout(() => box.classList.remove('pop'), 1500);
           }
         }
-      } catch (e) {
-        console.error(e);
-      }
+      } catch (e) {}
     }
 
     cekTamuTerakhir();
