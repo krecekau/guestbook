@@ -1,79 +1,510 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Welcome Screen - Buku Tamu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
-    body {
-      margin: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
-      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
-      color: white; font-family: 'Georgia', serif; text-align: center; overflow: hidden;
+    :root {
+      --bg-ivory: #FAF7F2;
+      --bg-warm: #F2EBE0;
+      --accent-blue: #A7C2D9;
+      --accent-blush: #ECC5C8;
+      --accent-gold: #C5A467;
+      --deep-gold: #9A773B;
+      --text-espresso: #3A332C;
+      --text-muted: #6E6256;
     }
-    .acara { font-size: 26px; letter-spacing: 3px; text-transform: uppercase; color: #fbbf24; margin-bottom: 10px; }
-    .pesan { font-size: 18px; font-family: 'Segoe UI', sans-serif; color: #cbd5e1; margin-bottom: 50px; }
-    .card-tamu {
-      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(251, 191, 36, 0.4);
-      padding: 50px 80px; border-radius: 24px; backdrop-filter: blur(10px);
-      transition: all 0.5s ease; transform: scale(1); max-width: 80%;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    .card-tamu.pop { transform: scale(1.08); border-color: #fbbf24; box-shadow: 0 0 50px rgba(251, 191, 36, 0.35); }
-    .sapaan { font-size: 22px; font-family: 'Segoe UI', sans-serif; color: #94a3b8; margin-bottom: 15px; }
-    .nama-tamu { font-size: 56px; font-weight: bold; color: #ffffff; margin: 0; }
-    .kategori-badge {
-      display: inline-block; margin-top: 20px; padding: 8px 24px; border-radius: 50px;
-      background: #fbbf24; color: #0f172a; font-family: 'Segoe UI', sans-serif; font-weight: bold; font-size: 18px;
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #FFFDF9 0%, #FAF7F2 55%, #EFE6D8 100%);
+      color: var(--text-espresso);
+      font-family: 'Lora', Georgia, serif;
+      user-select: none;
+    }
+
+    /* ========================================================================
+       1. BACKGROUND LAYER: FLOATING GUEST CHECK-IN BUBBLES
+       ======================================================================== */
+    #bubble-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(75px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes floatUpBubble {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 108vh, 0) scale(0.88);
+      }
+      10% {
+        opacity: var(--max-op, 0.88);
+      }
+      50% {
+        transform: translate3d(var(--sway-x, 28px), 50vh, 0) scale(1);
+      }
+      88% {
+        opacity: var(--max-op, 0.88);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(calc(var(--sway-x, 28px) * -0.6), -18vh, 0) scale(0.95);
+      }
+    }
+
+    .guest-bubble {
+      position: absolute;
+      top: 0;
+      left: var(--start-x, 50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-radius: 9999px;
+      background: rgba(255, 253, 249, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(197, 164, 103, 0.52);
+      box-shadow:
+        0 10px 26px -8px rgba(58, 51, 44, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      white-space: nowrap;
+      will-change: transform, opacity;
+      animation: floatUpBubble var(--dur, 18s) linear forwards;
+    }
+
+    .guest-bubble.is-blush {
+      background: linear-gradient(135deg, rgba(255, 253, 249, 0.86) 0%, rgba(236, 197, 200, 0.32) 100%);
+      border-color: rgba(217, 152, 158, 0.58);
+    }
+
+    .guest-bubble.is-blue {
+      background: linear-gradient(135deg, rgba(255, 253, 249, 0.86) 0%, rgba(167, 194, 217, 0.32) 100%);
+      border-color: rgba(143, 174, 201, 0.62);
+    }
+
+    .guest-bubble.is-fresh {
+      border: 1.5px solid var(--accent-gold);
+      box-shadow:
+        0 0 0 4px rgba(197, 164, 103, 0.18),
+        0 14px 32px -6px rgba(154, 119, 59, 0.25);
+    }
+
+    .bubble-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .guest-bubble.is-blush .bubble-dot { background: #D99299; }
+    .guest-bubble.is-blue .bubble-dot { background: #7FA5C4; }
+
+    .bubble-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(19px, 1.7vw, 25px);
+      font-weight: 600;
+      color: var(--text-espresso);
+      letter-spacing: 0.01em;
+    }
+
+    .bubble-meta {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(9.5px, 0.85vw, 11.5px);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--deep-gold);
+      padding-left: 8px;
+      border-left: 1px solid rgba(197, 164, 103, 0.45);
+    }
+
+    /* ========================================================================
+       2. FOREGROUND LAYER: LUXURY WEDDING WELCOME CARD
+       ======================================================================== */
+    .tv-frame {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      padding: clamp(20px, 3vw, 42px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tv-frame::before {
+      content: '';
+      position: fixed;
+      inset: 16px;
+      border: 1px solid rgba(197, 164, 103, 0.5);
+      border-radius: 26px;
+      pointer-events: none;
+    }
+
+    .tv-frame::after {
+      content: '';
+      position: fixed;
+      inset: 22px;
+      border: 0.75px solid rgba(197, 164, 103, 0.28);
+      border-radius: 21px;
+      pointer-events: none;
+    }
+
+    .tv-header {
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    .eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(12px, 1.1vw, 15px);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--deep-gold);
+    }
+
+    .couple-heading {
+      margin-top: 6px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(36px, 4vw, 58px);
+      font-weight: 600;
+      line-height: 1.05;
+      background: linear-gradient(120deg, #8F6D34 0%, #C5A467 35%, #E4C992 50%, #C5A467 68%, #8A672F 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .event-sub {
+      margin-top: 4px;
+      font-size: clamp(13px, 1.1vw, 16px);
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .welcome-spotlight {
+      position: relative;
+      width: min(860px, 88vw);
+      padding: clamp(28px, 4vw, 52px) clamp(24px, 4vw, 56px);
+      border-radius: 32px;
+      background: rgba(255, 253, 249, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.25px solid rgba(197, 164, 103, 0.72);
+      box-shadow:
+        0 28px 65px -18px rgba(58, 51, 44, 0.16),
+        0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      text-align: center;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease;
+    }
+
+    .welcome-spotlight::after {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border-radius: 25px;
+      border: 0.75px solid rgba(197, 164, 103, 0.38);
+      pointer-events: none;
+    }
+
+    @keyframes spotlightPop {
+      0% { transform: scale(0.95); opacity: 0.65; }
+      50% { transform: scale(1.025); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .welcome-spotlight.new-arrival {
+      animation: spotlightPop 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow:
+        0 32px 75px -14px rgba(197, 164, 103, 0.34),
+        0 0 0 5px rgba(197, 164, 103, 0.14);
+    }
+
+    .welcome-label {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(13px, 1.2vw, 17px);
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--deep-gold);
+    }
+
+    .divider-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 14px auto;
+    }
+
+    .divider-ornament span.line {
+      width: 64px;
+      height: 1px;
+      background: rgba(197, 164, 103, 0.55);
+    }
+
+    .divider-ornament span.diamond {
+      width: 7px;
+      height: 7px;
+      transform: rotate(45deg);
+      border: 1px solid var(--accent-gold);
+      background: var(--accent-blush);
+    }
+
+    #nama {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(44px, 5.6vw, 82px);
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--text-espresso);
+      margin: 8px 0 14px;
+      word-break: break-word;
+    }
+
+    .guest-badge-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 22px;
+      border-radius: 9999px;
+      background: rgba(167, 194, 217, 0.24);
+      border: 1px solid rgba(197, 164, 103, 0.55);
+      font-size: clamp(14px, 1.25vw, 18px);
+      color: var(--text-espresso);
+    }
+
+    .tv-footer {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 26px;
+      border-radius: 9999px;
+      background: rgba(255, 253, 249, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(197, 164, 103, 0.55);
+      box-shadow: 0 10px 25px -10px rgba(58, 51, 44, 0.14);
+      font-size: clamp(13px, 1.1vw, 16px);
+      color: var(--text-muted);
+    }
+
+    .tv-footer strong {
+      color: var(--deep-gold);
+      font-weight: 600;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: #4E9A67;
+      box-shadow: 0 0 0 4px rgba(78, 154, 103, 0.2);
+      animation: pulseLive 2s infinite;
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
     }
   </style>
 </head>
 <body>
+  <div class="ambient-glow" style="width: 420px; height: 420px; background: #A7C2D9; top: -80px; left: -60px;"></div>
+  <div class="ambient-glow" style="width: 460px; height: 460px; background: #ECC5C8; bottom: -100px; right: -80px;"></div>
 
-  <div class="acara" id="acara">Nama Acara</div>
-  <div class="pesan" id="pesan">Selamat Datang & Terima Kasih Atas Kehadiran Anda</div>
+  <div id="bubble-stage" aria-hidden="true"></div>
 
-  <div class="card-tamu" id="box">
-    <div class="sapaan">Selamat Datang,</div>
-    <h1 class="nama-tamu" id="nama">Tamu Undangan</h1>
-    <div class="kategori-badge" id="kategori">VIP & Tamu Kehormatan</div>
-  </div>
+  <main class="tv-frame">
+    <header class="tv-header">
+      <p class="eyebrow">Holy Matrimony</p>
+      <h1 class="couple-heading" id="acara">Kevin &amp; Lala</h1>
+      <p class="event-sub" id="event-subtitle">Saturday, 19 December 2026 &bull; GBI Pondok Gede Plaza</p>
+    </header>
+
+    <section id="box" class="welcome-spotlight" aria-live="polite">
+      <p class="welcome-label" id="pesan">Selamat Datang</p>
+      <div class="divider-ornament" aria-hidden="true">
+        <span class="line"></span>
+        <span class="diamond"></span>
+        <span class="line"></span>
+      </div>
+      <h2 id="nama">Tamu Undangan</h2>
+      <div class="guest-badge-row">
+        <span id="kategori">Menunggu tamu check-in...</span>
+        <span id="guest-time-display" style="color: var(--deep-gold); font-weight: 500;"></span>
+      </div>
+    </section>
+
+    <footer class="tv-footer">
+      <span class="live-dot" title="Terhubung Real-time"></span>
+      <span>Tamu Hadir: <strong id="stat-hadir">0</strong> / <span id="stat-total">0</span></span>
+      <span style="opacity: 0.4;">|</span>
+      <span id="clock-display">--:-- WIB</span>
+    </footer>
+  </main>
 
   <script>
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycby4W6MJAKGMH-7wvS72_NA8vyzlLEUJA3PnaUtxwAOdT0_rE0lU6YO699fKOcLS_J4e/exec';
     const urlParams = new URLSearchParams(window.location.search);
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzDm5sedltgvevzuHA6iM0BTmTEAXOjI81OkMRwh-mjVH-4Vt0/exec';
     const API_URL = urlParams.get('api') || localStorage.getItem('gas_api_url') || DEFAULT_API_URL;
-    let waktuTerakhir = '';
 
-    function callApi(paramsObj) {
-      return new Promise((resolve, reject) => {
-        const cbName = 'gas_w_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        paramsObj.callback = cbName;
-        const query = new URLSearchParams(paramsObj).toString();
-        const script = document.createElement('script');
-        window[cbName] = function(data) { delete window[cbName]; script.remove(); resolve(data); };
-        script.onerror = function() { delete window[cbName]; script.remove(); reject(); };
-        script.src = API_URL + '?' + query;
-        document.body.appendChild(script);
-      });
+    const bubbleStage = document.getElementById('bubble-stage');
+    const spotlightCard = document.getElementById('box');
+    const acaraEl = document.getElementById('acara');
+    const pesanEl = document.getElementById('pesan');
+    const eventSubEl = document.getElementById('event-subtitle');
+    const namaEl = document.getElementById('nama');
+    const kategoriEl = document.getElementById('kategori');
+    const guestTimeEl = document.getElementById('guest-time-display');
+    const statHadirEl = document.getElementById('stat-hadir');
+    const statTotalEl = document.getElementById('stat-total');
+    const clockEl = document.getElementById('clock-display');
+
+    let waktuTerakhir = '';
+    let checkedInPool = [];
+    let knownGuestKeys = new Set();
+    let initialLoadDone = false;
+    let poolIndex = 0;
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      clockEl.textContent = `${hh}:${mm} WIB`;
+    }
+    updateClock();
+    setInterval(updateClock, 5000);
+
+    const themes = ['', 'is-blush', 'is-blue'];
+    let lastLane = -1;
+
+    function spawnGuestBubble(guest, isFresh = false) {
+      if (!guest || !guest.nama || !bubbleStage) return;
+
+      if (bubbleStage.children.length >= 18) {
+        bubbleStage.removeChild(bubbleStage.firstElementChild);
+      }
+
+      const bubble = document.createElement('div');
+      const theme = themes[Math.floor(Math.random() * themes.length)];
+      bubble.className = `guest-bubble ${theme} ${isFresh ? 'is-fresh' : ''}`;
+
+      let lane = Math.floor(Math.random() * 6);
+      if (lane === lastLane) lane = (lane + 1) % 6;
+      lastLane = lane;
+      const startX = 6 + lane * 14 + (Math.random() * 5);
+
+      const swayX = (Math.random() > 0.5 ? 1 : -1) * (18 + Math.random() * 34);
+      const duration = isFresh ? 16 : 17 + Math.random() * 7;
+
+      bubble.style.setProperty('--start-x', `${startX.toFixed(1)}%`);
+      bubble.style.setProperty('--sway-x', `${swayX.toFixed(0)}px`);
+      bubble.style.setProperty('--dur', `${duration.toFixed(1)}s`);
+      bubble.style.setProperty('--max-op', isFresh ? '0.96' : (0.72 + Math.random() * 0.2).toFixed(2));
+
+      const dot = document.createElement('span');
+      dot.className = 'bubble-dot';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'bubble-name';
+      nameSpan.textContent = guest.nama;
+
+      const metaSpan = document.createElement('span');
+      metaSpan.className = 'bubble-meta';
+      const paxText = guest.kuota > 1 ? `${guest.kuota} Org` : 'Hadir';
+      metaSpan.textContent = guest.waktu ? `${paxText} • ${guest.waktu}` : paxText;
+
+      bubble.append(dot, nameSpan, metaSpan);
+      bubbleStage.appendChild(bubble);
+
+      setTimeout(() => {
+        if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+      }, (duration + 0.5) * 1000);
     }
 
-    async function cekTamuTerakhir() {
-      try {
-        const data = await callApi({ action: 'last' });
-        if (data.status === 'OK') {
-          document.getElementById('acara').innerText = data.info.namaAcara;
-          document.getElementById('pesan').innerText = data.info.pesanWelcome;
+    setInterval(() => {
+      if (document.hidden || checkedInPool.length === 0) return;
+      const guest = checkedInPool[poolIndex % checkedInPool.length];
+      poolIndex++;
+      spawnGuestBubble(guest, false);
+    }, 2200);
 
-          if (data.tamu.nama && data.tamu.waktu !== waktuTerakhir) {
-            waktuTerakhir = data.tamu.waktu;
-            document.getElementById('nama').innerText = data.tamu.nama;
-            document.getElementById('kategori').innerText = data.tamu.kategori;
-            
-            const box = document.getElementById('box');
-            box.classList.add('pop');
-            setTimeout(() => box.classList.remove('pop'), 1500);
+    async function cekTamuTerakhir() {
+      if (!API_URL) return;
+      try {
+        const res = await fetch(`${API_URL}?action=last&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status !== 'OK') return;
+
+        if (data.info) {
+          if (data.info.namaAcara) acaraEl.textContent = data.info.namaAcara;
+          if (data.info.pesanWelcome) pesanEl.textContent = data.info.pesanWelcome;
+          if (data.info.tanggalLokasi) eventSubEl.textContent = data.info.tanggalLokasi;
+        }
+
+        if (data.tamu && data.tamu.nama) {
+          const sig = `${data.tamu.nama}|${data.tamu.waktu}`;
+          namaEl.textContent = data.tamu.nama;
+          kategoriEl.textContent = data.tamu.kategori || 'Tamu Undangan';
+          guestTimeEl.textContent = data.tamu.waktu ? `• Check-in ${data.tamu.waktu}` : '';
+
+          if (sig !== waktuTerakhir) {
+            waktuTerakhir = sig;
+            spotlightCard.classList.remove('new-arrival');
+            void spotlightCard.offsetWidth;
+            spotlightCard.classList.add('new-arrival');
           }
         }
-      } catch (e) {}
+
+        if (Array.isArray(data.daftarHadir)) {
+          checkedInPool = data.daftarHadir;
+          statHadirEl.textContent = checkedInPool.length;
+
+          checkedInPool.forEach((tamu, idx) => {
+            const key = `${tamu.id || tamu.nama}|${tamu.waktu}`;
+            if (!knownGuestKeys.has(key)) {
+              knownGuestKeys.add(key);
+              if (!initialLoadDone) {
+                setTimeout(() => spawnGuestBubble(tamu, false), idx * 650);
+              } else {
+                spawnGuestBubble(tamu, true);
+              }
+            }
+          });
+          initialLoadDone = true;
+        }
+
+        const statRes = await fetch(`${API_URL}?action=stats&_t=${Date.now()}`);
+        const statData = await statRes.json();
+        if (statData.status === 'OK' && statData.statistik) {
+          statHadirEl.textContent = statData.statistik.hadir;
+          statTotalEl.textContent = statData.statistik.total;
+        }
+      } catch (e) {
+        console.error(e);
+      }
     }
 
     cekTamuTerakhir();
