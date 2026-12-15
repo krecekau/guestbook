@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scanner Buku Tamu QR</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; margin: 0; padding: 15px; color: #333; }
+    .container { max-width: 480px; margin: 0 auto; }
+    .header { background: #1e293b; color: white; padding: 15px; border-radius: 12px; text-align: center; margin-bottom: 15px; position: relative; }
+    .header h2 { margin: 0; font-size: 18px; }
+    .btn-setting { position: absolute; right: 12px; top: 12px; background: rgba(255,255,255,0.15); border: none; color: white; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+    
+    .nav-links { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+    .nav-links a { color: #93c5fd; font-size: 12px; text-decoration: none; background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 20px; }
+
+    .stats { display: flex; gap: 10px; margin-bottom: 15px; }
+    .stat-box { flex: 1; background: white; padding: 12px; border-radius: 10px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .stat-box b { font-size: 20px; display: block; color: #0f172a; }
+    
+    .tabs { display: flex; gap: 8px; margin-bottom: 15px; }
+    .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; background: #e2e8f0; }
+    .tab-btn.active { background: #2563eb; color: white; }
+    .card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 15px; }
+    
+    #reader { width: 100%; min-height: 260px; background: #0f172a; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #94a3b8; }
+    .cam-controls { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-cam { flex: 1; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .btn-cam.stop { background: #dc2626; }
+    
+    input, select { width: 100%; padding: 12px; margin: 8px 0 15px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
+    .btn-submit { width: 100%; padding: 14px; background: #16a34a; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    #cam-status { font-size: 13px; color: #dc2626; margin-top: 8px; text-align: center; }
+
+    /* Setup Panel */
+    #setup-panel { background: #fffbeb; border: 1px solid #f59e0b; }
+
+    /* Modal Pop-up Hasil Scan */
+    #modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 999; }
+    .modal-content { background: white; padding: 25px; border-radius: 16px; width: 85%; max-width: 360px; text-align: center; }
+    .sukses { border-top: 10px solid #16a34a; }
+    .duplikat { border-top: 10px solid #eab308; }
+    .error { border-top: 10px solid #dc2626; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <button class="btn-setting" onclick="toggleSetup()">⚙️ API</button>
+    <h2 id="judul-acara">Sistem Buku Tamu QR</h2>
+    <small id="sub-acara">Hubungkan ke Google Sheets Anda</small>
+    <div class="nav-links">
+      <a href="welcome.html" id="link-welcome" target="_blank">📺 Layar TV</a>
+      <a href="doorprize.html" id="link-doorprize" target="_blank">🎉 Doorprize</a>
+    </div>
+  </div>
+
+  <!-- PANEL KONEKSI API GOOGLE SHEETS -->
+  <div id="setup-panel" class="card" style="display:none;">
+    <h4 style="margin-top:0;">🔗 Koneksi Google Apps Script</h4>
+    <p style="font-size:13px; color:#555;">Tempelkan URL Web App dari Google Sheets (Menu: <b>⚙️ Sistem Acara &rarr; 4. Lihat URL API</b>):</p>
+    <input type="url" id="api-url-input" placeholder="https://script.google.com/macros/s/.../exec">
+    <button class="btn-submit" onclick="simpanApiUrl()" style="background:#0f172a;">Simpan & Hubungkan</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-box"><small>Total</small><b id="st-total">-</b></div>
+    <div class="stat-box"><small>Hadir</small><b id="st-hadir" style="color:#16a34a">-</b></div>
+    <div class="stat-box"><small>Belum</small><b id="st-belum" style="color:#dc2626">-</b></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('scan', this)">📷 Scan QR Tamu</button>
+    <button class="tab-btn" onclick="switchTab('ots', this)">➕ Tamu Dadakan</button>
+  </div>
+
+  <!-- TAB 1: SCANNER -->
+  <div id="tab-scan" class="card">
+    <div id="reader">
+      <span>Klik "Aktifkan Kamera" di bawah</span>
+    </div>
+    
+    <div id="cam-status"></div>
+
+    <div class="cam-controls">
+      <button class="btn-cam" id="btn-start-cam" onclick="mulaiKamera()">🎥 Aktifkan Kamera</button>
+      <button class="btn-cam stop" id="btn-stop-cam" onclick="hentikanKamera()" style="display:none;">⏹ Matikan</button>
+    </div>
+
+    <select id="camera-select" style="margin-top:10px; margin-bottom:5px; display:none;" onchange="gantiKamera()"></select>
+
+    <hr style="border:none; border-top:1px solid #e2e8f0; margin:15px 0;">
+
+    <label style="font-size:13px; color:#64748b; display:block; margin-bottom:5px;">Atau pilih gambar QR dari galeri:</label>
+    <input type="file" id="qr-input-file" accept="image/*" style="padding:8px; margin-bottom:10px; font-size:13px;">
+
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="manual-id" placeholder="Ketik ID manual (misal: INV-001)" style="margin:0;">
+      <button onclick="prosesManual()" style="padding:0 18px; background:#0f172a; color:white; border:none; border-radius:8px; font-weight:bold;">Cek</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: TAMU DADAKAN -->
+  <div id="tab-ots" class="card" style="display:none;">
+    <label>Nama Lengkap Tamu *</label>
+    <input type="text" id="ots-nama" placeholder="Masukkan nama tamu">
+    <label>Kategori Tamu</label>
+    <select id="ots-kategori">
+      <option value="Reguler">Reguler</option>
+      <option value="VIP">VIP</option>
+      <option value="Keluarga">Keluarga</option>
+    </select>
+    <label>Jumlah Orang (Kuota)</label>
+    <input type="number" id="ots-kuota" value="1" min="1">
+    <label>No. WhatsApp (Opsional)</label>
+    <input type="text" id="ots-wa" placeholder="0812...">
+    <button class="btn-submit" id="btn-ots" onclick="simpanOTS()">Simpan & Check-In Sekarang</button>
+  </div>
+
+</div>
+
+<!-- POPUP NOTIFIKASI -->
+<div id="modal">
+  <div class="modal-content" id="modal-box">
+    <h2 id="modal-title">Memproses...</h2>
+    <p id="modal-body" style="font-size:16px; line-height:1.5;"></p>
+    <button onclick="tutupModal()" style="margin-top:15px; padding:12px 30px; background:#1e293b; color:white; border:none; border-radius:8px; font-size:15px; cursor:pointer;">Lanjut Scan Berikutnya</button>
+  </div>
+</div>
+
+<script>
+  let API_URL = '';
+  let isScanning = true;
+  let html5QrCode = null;
+  let kameraAktif = false;
+
+  window.onload = function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramApi = urlParams.get('api');
+    
+    if (paramApi) {
+      API_URL = paramApi;
+      localStorage.setItem('gas_api_url', paramApi);
+    } else {
+      API_URL = localStorage.getItem('gas_api_url') || '';
+    }
+
+    document.getElementById('api-url-input').value = API_URL;
+
+    if (!API_URL) {
+      document.getElementById('setup-panel').style.display = 'block';
+    } else {
+      updateNavLinks();
+      muatInfoAwal();
+    }
+  };
+
+  function toggleSetup() {
+    const panel = document.getElementById('setup-panel');
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function simpanApiUrl() {
+    const val = document.getElementById('api-url-input').value.trim();
+    if (!val.startsWith('https://script.google.com/')) {
+      return alert('URL tidak valid! Pastikan diawali dengan https://script.google.com/...');
+    }
+    API_URL = val;
+    localStorage.setItem('gas_api_url', val);
+    document.getElementById('setup-panel').style.display = 'none';
+    updateNavLinks();
+    muatInfoAwal();
+  }
+
+  function updateNavLinks() {
+    const encoded = encodeURIComponent(API_URL);
+    document.getElementById('link-welcome').href = 'welcome.html?api=' + encoded;
+    document.getElementById('link-doorprize').href = 'doorprize.html?api=' + encoded;
+  }
+
+  async function callApi(paramsObj) {
+    if (!API_URL) {
+      toggleSetup();
+      throw new Error('URL API belum diatur');
+    }
+    const query = new URLSearchParams(paramsObj).toString();
+    const res = await fetch(API_URL + '?' + query);
+    return await res.json();
+  }
+
+  async function muatInfoAwal() {
+    try {
+      const data = await callApi({ action: 'info' });
+      if (data.status === 'OK') {
+        document.getElementById('judul-acara').innerText = data.info.namaAcara;
+        document.getElementById('sub-acara').innerText = data.info.tanggalLokasi;
+        renderStatistik(data.statistik);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function renderStatistik(stat) {
+    if (!stat) return;
+    document.getElementById('st-total').innerText = stat.total;
+    document.getElementById('st-hadir').innerText = stat.hadir;
+    document.getElementById('st-belum').innerText = stat.belum;
+  }
+
+  function mulaiKamera() {
+    const statusEl = document.getElementById('cam-status');
+    statusEl.innerText = "Meminta izin kamera...";
+    
+    if (!html5QrCode) {
+      html5QrCode = new Html5Qrcode("reader");
+    }
+
+    Html5Qrcode.getCameras().then(devices => {
+      if (devices && devices.length > 0) {
+        const select = document.getElementById('camera-select');
+        select.innerHTML = '';
+        devices.forEach((dev, idx) => {
+          const opt = document.createElement('option');
+          opt.value = dev.id;
+          opt.text = dev.label || `Kamera ${idx + 1}`;
+          select.appendChild(opt);
+        });
+        if (devices.length > 1) select.style.display = 'block';
+
+        const backCam = devices.find(d => d.label.toLowerCase().includes('back') || d.label.toLowerCase().includes('belakang'));
+        const selectedId = backCam ? backCam.id : devices[devices.length - 1].id;
+        select.value = selectedId;
+
+        jalankanStream(selectedId);
+      } else {
+        statusEl.innerText = "Kamera tidak ditemukan di perangkat ini.";
+      }
+    }).catch(err => {
+      statusEl.innerText = "Izin kamera ditolak browser. Pastikan klik Izinkan (Allow) pada ikon gembok URL.";
+    });
+  }
+
+  function jalankanStream(cameraId) {
+    const statusEl = document.getElementById('cam-status');
+    html5QrCode.start(
+      cameraId,
+      { fps: 10, qrbox: { width: 220, height: 220 } },
+      (decodedText) => {
+        if (!isScanning) return;
+        isScanning = false;
+        kirimCheckIn(decodedText);
+      },
+      () => {}
+    ).then(() => {
+      kameraAktif = true;
+      statusEl.innerText = "";
+      document.getElementById('btn-start-cam').style.display = 'none';
+      document.getElementById('btn-stop-cam').style.display = 'block';
+    }).catch(err => {
+      statusEl.innerText = "Gagal menyalakan kamera: " + err;
+    });
+  }
+
+  function hentikanKamera() {
+    if (html5QrCode && kameraAktif) {
+      html5QrCode.stop().then(() => {
+        kameraAktif = false;
+        document.getElementById('btn-start-cam').style.display = 'block';
+        document.getElementById('btn-stop-cam').style.display = 'none';
+        document.getElementById('reader').innerHTML = '<span>Kamera dimatikan</span>';
+      });
+    }
+  }
+
+  function gantiKamera() {
+    const camId = document.getElementById('camera-select').value;
+    if (kameraAktif) {
+      html5QrCode.stop().then(() => jalankanStream(camId));
+    } else {
+      jalankanStream(camId);
+    }
+  }
+
+  document.getElementById('qr-input-file').addEventListener('change', e => {
+    if (e.target.files.length === 0) return;
+    const imageFile = e.target.files[0];
+    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+    
+    html5QrCode.scanFile(imageFile, true)
+      .then(decodedText => {
+        kirimCheckIn(decodedText);
+        e.target.value = '';
+      })
+      .catch(() => {
+        alert("QR Code tidak terbaca dari gambar tersebut.");
+        e.target.value = '';
+      });
+  });
+
+  function prosesManual() {
+    const id = document.getElementById('manual-id').value;
+    if (!id) return alert('Masukkan ID Tamu!');
+    isScanning = false;
+    kirimCheckIn(id);
+  }
+
+  async function kirimCheckIn(id) {
+    tampilModal('Memverifikasi...', 'Menghubungkan ke database...', '');
+    try {
+      const res = await callApi({ action: 'checkin', id: id });
+      if (res.status === 'SUKSES') {
+        tampilModal('✅ SELAMAT DATANG', `<b>${res.nama}</b><br>Kategori: ${res.kategori} (${res.kuota} Org)<br><small>Check-in: ${res.jam}</small>`, 'sukses');
+        renderStatistik(res.statistik);
+      } else if (res.status === 'DUPLIKAT') {
+        tampilModal('⚠️ SUDAH CHECK-IN', `<b>${res.nama}</b><br>${res.pesan}`, 'duplikat');
+      } else {
+        tampilModal('❌ TIDAK VALID', res.pesan, 'error');
+      }
+    } catch (e) {
+      tampilModal('❌ KONEKSI GAGAL', 'Pastikan URL API sudah benar dan internet aktif.', 'error');
+    }
+    document.getElementById('manual-id').value = '';
+  }
+
+  async function simpanOTS() {
+    const nama = document.getElementById('ots-nama').value;
+    if (!nama) return alert('Nama tamu wajib diisi!');
+    const btn = document.getElementById('btn-ots');
+    btn.disabled = true; btn.innerText = 'Menyimpan...';
+
+    try {
+      const res = await callApi({
+        action: 'ots',
+        nama: nama,
+        kategori: document.getElementById('ots-kategori').value,
+        kuota: document.getElementById('ots-kuota').value,
+        wa: document.getElementById('ots-wa').value
+      });
+      document.getElementById('ots-nama').value = '';
+      tampilModal('✅ TAMU DADAKAN TERCATAT', `<b>${res.nama}</b><br>ID Baru: ${res.id}`, 'sukses');
+      renderStatistik(res.statistik);
+    } catch (e) {
+      alert('Gagal menyimpan data.');
+    }
+    btn.disabled = false; btn.innerText = 'Simpan & Check-In Sekarang';
+  }
+
+  function tampilModal(judul, isi, tipe) {
+    const box = document.getElementById('modal-box');
+    box.className = 'modal-content ' + tipe;
+    document.getElementById('modal-title').innerText = judul;
+    document.getElementById('modal-body').innerHTML = isi;
+    document.getElementById('modal').style.display = 'flex';
+  }
+
+  function tutupModal() {
+    document.getElementById('modal').style.display = 'none';
+    isScanning = true;
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-scan').style.display = tab === 'scan' ? 'block' : 'none';
+    document.getElementById('tab-ots').style.display = tab === 'ots' ? 'block' : 'none';
+  }
+</script>
+</body>
+</html>

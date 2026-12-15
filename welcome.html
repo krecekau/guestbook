@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome Screen - Buku Tamu</title>
+  <style>
+    body {
+      margin: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      color: white; font-family: 'Georgia', serif; text-align: center; overflow: hidden;
+    }
+    .acara { font-size: 26px; letter-spacing: 3px; text-transform: uppercase; color: #fbbf24; margin-bottom: 10px; }
+    .pesan { font-size: 18px; font-family: 'Segoe UI', sans-serif; color: #cbd5e1; margin-bottom: 50px; }
+    .card-tamu {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 50px 80px; border-radius: 24px; backdrop-filter: blur(10px);
+      transition: all 0.5s ease; transform: scale(1); max-width: 80%;
+    }
+    .card-tamu.pop { transform: scale(1.08); border-color: #fbbf24; box-shadow: 0 0 50px rgba(251, 191, 36, 0.35); }
+    .sapaan { font-size: 22px; font-family: 'Segoe UI', sans-serif; color: #94a3b8; margin-bottom: 15px; }
+    .nama-tamu { font-size: 56px; font-weight: bold; color: #ffffff; margin: 0; }
+    .kategori-badge {
+      display: inline-block; margin-top: 20px; padding: 8px 24px; border-radius: 50px;
+      background: #fbbf24; color: #0f172a; font-family: 'Segoe UI', sans-serif; font-weight: bold; font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="acara" id="acara">Nama Acara</div>
+  <div class="pesan" id="pesan">Selamat Datang & Terima Kasih Atas Kehadiran Anda</div>
+
+  <div class="card-tamu" id="box">
+    <div class="sapaan">Selamat Datang,</div>
+    <h1 class="nama-tamu" id="nama">Tamu Undangan</h1>
+    <div class="kategori-badge" id="kategori">VIP & Tamu Kehormatan</div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const API_URL = urlParams.get('api') || localStorage.getItem('gas_api_url') || '';
+    let waktuTerakhir = '';
+
+    async function cekTamuTerakhir() {
+      if (!API_URL) return;
+      try {
+        const res = await fetch(API_URL + '?action=last');
+        const data = await res.json();
+        if (data.status === 'OK') {
+          document.getElementById('acara').innerText = data.info.namaAcara;
+          document.getElementById('pesan').innerText = data.info.pesanWelcome;
+
+          if (data.tamu.nama && data.tamu.waktu !== waktuTerakhir) {
+            waktuTerakhir = data.tamu.waktu;
+            document.getElementById('nama').innerText = data.tamu.nama;
+            document.getElementById('kategori').innerText = data.tamu.kategori;
+            
+            const box = document.getElementById('box');
+            box.classList.add('pop');
+            setTimeout(() => box.classList.remove('pop'), 1500);
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    cekTamuTerakhir();
+    setInterval(cekTamuTerakhir, 3000);
+  </script>
+</body>
+</html>

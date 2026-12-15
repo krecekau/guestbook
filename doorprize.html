@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Undian Doorprize</title>
+  <style>
+    body {
+      margin: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      color: white; font-family: 'Segoe UI', sans-serif; text-align: center;
+    }
+    h1 { color: #fbbf24; letter-spacing: 2px; margin-bottom: 5px; font-size: 36px; }
+    .box-undian {
+      background: white; color: #0f172a; width: 85%; max-width: 680px; padding: 55px 30px;
+      border-radius: 24px; margin: 30px 0; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    #display-nama { font-size: 48px; font-weight: 900; margin: 0; }
+    #display-detail { font-size: 20px; color: #64748b; margin-top: 12px; }
+    button {
+      padding: 18px 50px; font-size: 22px; font-weight: bold; border: none; border-radius: 50px;
+      background: #fbbf24; color: #0f172a; cursor: pointer; box-shadow: 0 10px 25px rgba(251, 191, 36, 0.4);
+      transition: transform 0.15s;
+    }
+    button:active { transform: scale(0.96); }
+    button:disabled { background: #64748b; cursor: not-allowed; box-shadow: none; }
+  </style>
+</head>
+<body>
+
+  <h1>🎉 UNDIAN DOORPRIZE 🎉</h1>
+  <p id="acara" style="font-size:18px; color:#cbd5e1;">Memuat data acara...</p>
+
+  <div class="box-undian">
+    <div id="display-nama">SIAP MENGUNDI</div>
+    <div id="display-detail">Memuat peserta yang sudah check-in...</div>
+  </div>
+
+  <button id="btn-undi" onclick="mulaiUndian()">ACAK PEMENANG</button>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const API_URL = urlParams.get('api') || localStorage.getItem('gas_api_url') || '';
+    let kandidat = [];
+    let intervalAcak;
+
+    window.onload = muatKandidat;
+
+    async function muatKandidat() {
+      if (!API_URL) {
+        document.getElementById('display-detail').innerText = 'URL API belum diatur! Buka index.html untuk mengatur koneksi.';
+        return;
+      }
+      try {
+        const res = await fetch(API_URL + '?action=kandidat');
+        const data = await res.json();
+        if (data.status === 'OK') {
+          document.getElementById('acara').innerText = data.info.namaAcara;
+          kandidat = data.kandidat;
+          document.getElementById('display-detail').innerText = `Tersedia ${kandidat.length} peserta yang hadir & siap diundi`;
+        }
+      } catch (e) {
+        document.getElementById('display-detail').innerText = 'Gagal memuat data peserta.';
+      }
+    }
+
+    function mulaiUndian() {
+      if (kandidat.length === 0) return alert('Belum ada tamu hadir atau semua sudah menang!');
+      
+      const btn = document.getElementById('btn-undi');
+      btn.disabled = true;
+      btn.innerText = 'MENGACAK...';
+      document.getElementById('display-nama').style.color = '#0f172a';
+
+      let counter = 0;
+      intervalAcak = setInterval(() => {
+        const rand = kandidat[Math.floor(Math.random() * kandidat.length)];
+        document.getElementById('display-nama').innerText = rand.nama;
+        document.getElementById('display-detail').innerText = `${rand.id} - ${rand.kategori}`;
+        counter++;
+
+        if (counter > 35) {
+          clearInterval(intervalAcak);
+          tentukanPemenang(rand);
+        }
+      }, 80);
+    }
+
+    async function tentukanPemenang(pemenang) {
+      document.getElementById('display-nama').style.color = '#16a34a';
+      document.getElementById('display-detail').innerText = `SELAMAT! (${pemenang.id} - ${pemenang.kategori})`;
+      
+      try {
+        await fetch(API_URL + '?action=menang&row=' + pemenang.row);
+      } catch (e) {
+        console.error(e);
+      }
+      
+      const btn = document.getElementById('btn-undi');
+      btn.disabled = false;
+      btn.innerText = 'ACAK PEMENANG BERIKUTNYA';
+      muatKandidat();
+    }
+  </script>
+</body>
+</html>
