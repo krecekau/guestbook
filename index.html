@@ -1,159 +1,302 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Scanner Buku Tamu QR</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scanner Buku Tamu - Kevin & Lala</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --dark: #0f172a;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --success: #16a34a;
-      --warning: #eab308;
-      --danger: #dc2626;
+      --bg-ivory: #FAF7F2;
+      --bg-warm: #F2EBE0;
+      --surface: rgba(255, 253, 249, 0.92);
+      --accent-blue: #A7C2D9;
+      --accent-blush: #ECC5C8;
+      --accent-gold: #C5A467;
+      --deep-gold: #9A773B;
+      --text-espresso: #3A332C;
+      --text-muted: #6E6256;
+      --border-gold: rgba(197, 164, 103, 0.52);
+      --success: #3E8E5A;
+      --warning: #C98A2C;
+      --danger: #B84A4A;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      margin: 0;
-      padding: 16px;
-      color: var(--text);
+      font-family: 'Lora', Georgia, serif;
+      background: radial-gradient(circle at 50% 15%, #FFFDF9 0%, #FAF7F2 60%, #EFE6D8 100%);
+      color: var(--text-espresso);
       min-height: 100vh;
+      padding: clamp(14px, 2.5vw, 28px);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Glows matching Welcome & Doorprize */
+    .ambient-glow {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(85px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
     }
 
     .app-wrapper {
-      max-width: 1100px;
+      position: relative;
+      z-index: 10;
+      max-width: 1140px;
       margin: 0 auto;
     }
 
-    /* HEADER */
+    /* ========================================================================
+       1. LUXURY HEADER
+       ======================================================================== */
     .header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: white;
-      padding: 18px 24px;
-      border-radius: 16px;
-      margin-bottom: 18px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.25px solid rgba(197, 164, 103, 0.68);
+      border-radius: 24px;
+      padding: 18px 26px;
+      margin-bottom: 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.12);
+      gap: 14px;
+      box-shadow: 0 18px 40px -15px rgba(58, 51, 44, 0.12);
+      position: relative;
     }
 
-    .header-info h2 { margin: 0; font-size: 20px; letter-spacing: 0.3px; }
-    .header-info small { color: #94a3b8; font-size: 13px; display: block; margin-top: 3px; }
+    .header::after {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 19px;
+      border: 0.75px solid rgba(197, 164, 103, 0.3);
+      pointer-events: none;
+    }
+
+    .header-info .eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 10.5px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--deep-gold);
+      margin-bottom: 2px;
+    }
+
+    .header-info h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 700;
+      line-height: 1.1;
+      background: linear-gradient(120deg, #8F6D34 0%, #C5A467 45%, #8A672F 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-info small {
+      color: var(--text-muted);
+      font-size: 13px;
+      display: block;
+      margin-top: 3px;
+    }
 
     .header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      z-index: 2;
     }
 
-    .nav-pill {
-      color: #e2e8f0;
-      font-size: 13px;
+    .nav-pill, .btn-setting {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 9999px;
+      background: rgba(255, 253, 249, 0.9);
+      border: 1px solid rgba(197, 164, 103, 0.58);
+      color: var(--text-espresso);
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
       font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       text-decoration: none;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 8px 14px;
-      border-radius: 999px;
-      transition: background 0.2s;
-    }
-    .nav-pill:hover { background: rgba(255, 255, 255, 0.2); }
-
-    .btn-setting {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: white;
-      padding: 8px 12px;
-      border-radius: 999px;
       cursor: pointer;
-      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover, .btn-setting:hover {
+      background: #FFFDF9;
+      border-color: var(--accent-gold);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px -6px rgba(154, 119, 59, 0.25);
+    }
+
+    /* Sync Indicator Badge */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: rgba(62, 142, 90, 0.1);
+      border: 1px solid rgba(62, 142, 90, 0.3);
+      color: var(--success);
+      font-size: 11.5px;
       font-weight: 600;
     }
 
-    /* SETUP PANEL */
-    #setup-panel {
-      background: #fffbeb;
-      border: 1px solid #f59e0b;
-      padding: 16px;
-      border-radius: 14px;
-      margin-bottom: 18px;
-      display: none;
+    .sync-pill.syncing {
+      background: rgba(197, 164, 103, 0.16);
+      border-color: rgba(197, 164, 103, 0.5);
+      color: var(--deep-gold);
     }
-    #setup-panel h4 { margin: 0 0 8px 0; color: #92400e; }
-    .setup-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .setup-row input { flex: 1; min-width: 240px; margin: 0; }
-    .setup-row button { padding: 12px 20px; background: var(--dark); color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; }
 
-    /* RESPONSIVE GRID: 1 Kolom di HP, 2 Kolom di Tablet & Laptop */
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: currentColor;
+    }
+
+    /* ========================================================================
+       2. API SETUP PANEL
+       ======================================================================== */
+    #setup-panel {
+      background: rgba(255, 253, 249, 0.96);
+      border: 1.25px solid var(--accent-gold);
+      padding: 18px 22px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      display: none;
+      box-shadow: 0 12px 30px -12px rgba(58, 51, 44, 0.15);
+    }
+
+    #setup-panel h4 {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--deep-gold);
+      margin-bottom: 10px;
+    }
+
+    .setup-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .setup-row input {
+      flex: 1;
+      min-width: 240px;
+      margin: 0;
+    }
+
+    .setup-row button {
+      padding: 11px 22px;
+      background: linear-gradient(135deg, #9A773B 0%, #C5A467 100%);
+      color: #FFFDF9;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* ========================================================================
+       3. RESPONSIVE MAIN GRID
+       ======================================================================== */
     .main-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 18px;
+      gap: 20px;
       align-items: start;
     }
 
-    @media (min-width: 768px) {
-      body { padding: 24px; }
+    @media (min-width: 820px) {
       .main-grid {
-        grid-template-columns: 1.25fr 0.75fr;
+        grid-template-columns: 1.2fr 0.8fr;
       }
-      .header-info h2 { font-size: 22px; }
     }
 
     .card {
       background: var(--surface);
-      padding: 20px;
-      border-radius: 16px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 22px;
+      border-radius: 24px;
+      border: 1.25px solid rgba(197, 164, 103, 0.58);
+      box-shadow: 0 20px 45px -18px rgba(58, 51, 44, 0.13);
+      position: relative;
     }
 
-    /* SCANNER AREA */
+    /* ========================================================================
+       4. QR SCANNER & QUICK SEARCH
+       ======================================================================== */
     .scanner-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       gap: 10px;
     }
-    .scanner-title { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-    .live-badge {
-      font-size: 11px;
-      background: #dcfce7;
-      color: #15803d;
-      padding: 3px 9px;
-      border-radius: 999px;
+
+    .scanner-title {
+      font-family: 'Cinzel', serif;
       font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--deep-gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-badge {
+      font-family: 'Lora', serif;
+      font-size: 11.5px;
+      background: rgba(62, 142, 90, 0.12);
+      border: 1px solid rgba(62, 142, 90, 0.35);
+      color: var(--success);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-weight: 600;
     }
 
     #reader {
       width: 100%;
-      min-height: 300px;
-      background: #0f172a;
-      border-radius: 12px;
+      min-height: 310px;
+      background: #231F1C;
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #94a3b8;
+      color: #D8CFC2;
       position: relative;
+      border: 1.5px solid rgba(197, 164, 103, 0.65);
     }
 
-    /* Mirror kamera depan agar natural saat tamu/panitia mengarahkan QR */
     #reader.mirrored video {
       transform: scaleX(-1);
     }
@@ -176,27 +319,99 @@
     #camera-select {
       flex: 1;
       min-width: 180px;
-      padding: 10px 12px;
+      padding: 10px 14px;
       margin: 0;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 14px;
-      background: #f8fafc;
+      border: 1px solid rgba(197, 164, 103, 0.55);
+      border-radius: 12px;
+      font-size: 13.5px;
+      background: #FFFDF9;
+      color: var(--text-espresso);
     }
 
     .btn-retry {
-      padding: 10px 16px;
-      background: var(--primary);
+      padding: 10px 18px;
+      background: linear-gradient(135deg, #9A773B 0%, #C5A467 100%);
       color: white;
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
+      font-family: 'Cinzel', serif;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
       cursor: pointer;
       display: none;
     }
 
-    /* SIDEBAR KANAN: STATISTIK + TAMU DADAKAN */
+    /* Instant Guest Lookup Box (Manual Check-In for Invited Guests without QR) */
+    .quick-lookup {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(197, 164, 103, 0.35);
+    }
+
+    .lookup-results {
+      margin-top: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lookup-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #FAF7F2;
+      border: 1px solid rgba(197, 164, 103, 0.4);
+      transition: all 0.15s ease;
+    }
+
+    .lookup-item:hover {
+      border-color: var(--accent-gold);
+      background: #FFFDF9;
+    }
+
+    .lookup-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-espresso);
+    }
+
+    .lookup-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-quick-checkin {
+      padding: 7px 14px;
+      border-radius: 9999px;
+      border: 1px solid #E5C98B;
+      background: linear-gradient(135deg, #9A773B 0%, #C5A467 100%);
+      color: #FFFDF9;
+      font-family: 'Cinzel', serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-quick-checkin.done {
+      background: rgba(62, 142, 90, 0.15);
+      border-color: rgba(62, 142, 90, 0.4);
+      color: var(--success);
+      cursor: default;
+    }
+
+    /* ========================================================================
+       5. SIDEBAR: STATS & WALK-IN (OTS) REGISTRATION
+       ======================================================================== */
     .side-stack {
       display: flex;
       flex-direction: column;
@@ -212,476 +427,959 @@
     .stat-box {
       background: var(--surface);
       padding: 14px 10px;
-      border-radius: 14px;
+      border-radius: 18px;
       text-align: center;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      border: 1.25px solid rgba(197, 164, 103, 0.52);
+      box-shadow: 0 10px 25px -12px rgba(58, 51, 44, 0.1);
     }
-    .stat-box small { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }
-    .stat-box b { font-size: 24px; display: block; margin-top: 4px; color: var(--dark); }
+
+    .stat-box small {
+      font-family: 'Cinzel', serif;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .stat-box b {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 30px;
+      font-weight: 700;
+      display: block;
+      margin-top: 2px;
+      color: var(--text-espresso);
+      line-height: 1.1;
+    }
 
     .section-label {
-      font-size: 16px;
+      font-family: 'Cinzel', serif;
+      font-size: 13.5px;
       font-weight: 700;
-      margin: 0 0 14px 0;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--deep-gold);
+      margin-bottom: 14px;
       padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(197, 164, 103, 0.35);
     }
 
     label.field-label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      color: #475569;
+      color: var(--text-muted);
       margin-bottom: 5px;
     }
 
     input, select {
       width: 100%;
-      padding: 11px 12px;
-      margin: 0 0 12px 0;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(197, 164, 103, 0.5);
+      border-radius: 12px;
+      font-family: 'Lora', Georgia, serif;
       font-size: 14px;
-      background: #fff;
+      background: #FFFDF9;
+      color: var(--text-espresso);
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
+
     input:focus, select:focus {
       outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(197, 164, 103, 0.18);
     }
 
     .form-row-2 {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: 1.25fr 0.75fr;
       gap: 10px;
     }
 
     .btn-submit {
       width: 100%;
-      padding: 13px;
-      background: var(--success);
-      color: white;
-      border: none;
-      border-radius: 10px;
-      font-size: 15px;
+      padding: 14px 20px;
+      border-radius: 9999px;
+      border: 1.5px solid #E5C98B;
+      background: linear-gradient(135deg, #9A773B 0%, #C5A467 50%, #B08B49 100%);
+      color: #FFFDF9;
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
       font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
       cursor: pointer;
-      transition: opacity 0.2s;
+      box-shadow: 0 12px 26px -8px rgba(154, 119, 59, 0.42);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .btn-submit:hover { opacity: 0.92; }
-    .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
 
-    /* MODAL POPUP HASIL SCAN */
+    .btn-submit:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 32px -8px rgba(154, 119, 59, 0.52);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* ========================================================================
+       6. LUXURY CHECK-IN POPUP MODAL & NON-BLOCKING TOAST
+       ======================================================================== */
     #modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(4px);
+      background: rgba(42, 36, 30, 0.65);
+      backdrop-filter: blur(6px);
       align-items: center;
       justify-content: center;
       z-index: 999;
-      padding: 16px;
+      padding: 18px;
     }
+
     .modal-content {
-      background: white;
-      padding: 28px 24px;
-      border-radius: 20px;
+      position: relative;
+      background: #FFFDF9;
+      padding: 32px 28px;
+      border-radius: 28px;
       width: 100%;
-      max-width: 380px;
+      max-width: 420px;
       text-align: center;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-      animation: popIn 0.2s ease-out;
+      border: 1.5px solid rgba(197, 164, 103, 0.75);
+      box-shadow: 0 28px 65px -15px rgba(35, 29, 24, 0.38);
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    .modal-content::after {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border-radius: 21px;
+      border: 0.75px solid rgba(197, 164, 103, 0.35);
+      pointer-events: none;
+    }
+
     @keyframes popIn {
       from { transform: scale(0.92); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
-    .sukses { border-top: 10px solid var(--success); }
-    .duplikat { border-top: 10px solid var(--warning); }
-    .error { border-top: 10px solid var(--danger); }
-    .btn-modal {
-      margin-top: 16px;
-      width: 100%;
-      padding: 13px;
-      background: var(--dark);
-      color: white;
-      border: none;
-      border-radius: 10px;
-      font-size: 15px;
+
+    .modal-eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
       font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .sukses .modal-eyebrow { color: var(--success); }
+    .duplikat .modal-eyebrow { color: var(--warning); }
+    .error .modal-eyebrow { color: var(--danger); }
+
+    .modal-guest-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text-espresso);
+      margin: 6px 0 12px;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 9999px;
+      background: rgba(167, 194, 217, 0.24);
+      border: 1px solid rgba(197, 164, 103, 0.5);
+      font-size: 13.5px;
+      color: var(--text-espresso);
+    }
+
+    .btn-modal {
+      position: relative;
+      z-index: 2;
+      margin-top: 22px;
+      width: 100%;
+      padding: 13px 24px;
+      border-radius: 9999px;
+      border: 1.5px solid #E5C98B;
+      background: linear-gradient(135deg, #9A773B 0%, #C5A467 100%);
+      color: #FFFDF9;
+      font-family: 'Cinzel', serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
       cursor: pointer;
+    }
+
+    /* Toast Notification */
+    #toast-bar {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 1000;
+      padding: 10px 22px;
+      border-radius: 9999px;
+      background: #3A332C;
+      color: #FFFDF9;
+      border: 1px solid var(--accent-gold);
+      font-size: 13.5px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    #toast-bar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-<div class="app-wrapper">
+  <div class="ambient-glow" style="width: 440px; height: 440px; background: #A7C2D9; top: -100px; left: -80px;"></div>
+  <div class="ambient-glow" style="width: 460px; height: 460px; background: #ECC5C8; bottom: -100px; right: -80px;"></div>
 
-  <!-- HEADER -->
-  <div class="header">
-    <div class="header-info">
-      <h2 id="judul-acara">Memuat Acara...</h2>
-      <small id="sub-acara">Menghubungkan ke database...</small>
-    </div>
-    <div class="header-actions">
-      <a href="welcome.html" id="link-welcome" class="nav-pill" target="_blank">📺 Layar TV</a>
-      <a href="doorprize.html" id="link-doorprize" class="nav-pill" target="_blank">🎉 Doorprize</a>
-      <button class="btn-setting" onclick="toggleSetup()">⚙️ API</button>
-    </div>
-  </div>
-
-  <!-- PANEL KONEKSI API -->
-  <div id="setup-panel">
-    <h4>🔗 Koneksi Google Apps Script</h4>
-    <div class="setup-row">
-      <input type="url" id="api-url-input" placeholder="https://script.google.com/macros/s/.../exec">
-      <button onclick="simpanApiUrl()">Simpan & Hubungkan</button>
-    </div>
-  </div>
-
-  <!-- LAYOUT UTAMA MULTI-DEVICE (1 Kolom HP, 2 Kolom Tablet/Laptop) -->
-  <div class="main-grid">
-
-    <!-- KOLOM KIRI: KAMERA SCANNER QR -->
-    <div class="card">
-      <div class="scanner-header">
-        <div class="scanner-title">📷 Pemindai QR Code</div>
-        <span class="live-badge" id="cam-badge">Menyiapkan Kamera...</span>
+  <div class="app-wrapper">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-info">
+        <p class="eyebrow">Reception &amp; Guest Check-In</p>
+        <h2 id="judul-acara">Kevin &amp; Lala</h2>
+        <small id="sub-acara">Menghubungkan ke buku tamu...</small>
       </div>
-
-      <div id="reader">
-        <span>Meminta izin akses kamera...</span>
+      <div class="header-actions">
+        <span class="sync-pill" id="sync-status" title="Status Sinkronisasi Database">
+          <span class="sync-dot"></span>
+          <span id="sync-text">Siap</span>
+        </span>
+        <a href="welcome.html" id="link-welcome" class="nav-pill" target="_blank">Layar TV</a>
+        <a href="doorprize.html" id="link-doorprize" class="nav-pill" target="_blank">Doorprize</a>
+        <button class="btn-setting" onclick="toggleSetup()">API</button>
       </div>
+    </header>
 
-      <div id="cam-status"></div>
-
-      <div class="cam-toolbar">
-        <select id="camera-select" style="display:none;" onchange="gantiKamera()"></select>
-        <button class="btn-retry" id="btn-retry-cam" onclick="mulaiKameraOtomatis()">🔄 Coba Lagi Akses Kamera</button>
+    <!-- PANEL KONEKSI API -->
+    <div id="setup-panel">
+      <h4>Koneksi Google Apps Script</h4>
+      <div class="setup-row">
+        <input type="url" id="api-url-input" placeholder="https://script.google.com/macros/s/.../exec">
+        <button onclick="simpanApiUrl()">Simpan &amp; Hubungkan</button>
       </div>
     </div>
 
-    <!-- KOLOM KANAN: STATISTIK & INPUT TAMU DADAKAN -->
-    <div class="side-stack">
-      <div class="stats">
-        <div class="stat-box"><small>Total</small><b id="st-total">-</b></div>
-        <div class="stat-box"><small>Hadir</small><b id="st-hadir" style="color:var(--success)">-</b></div>
-        <div class="stat-box"><small>Belum</small><b id="st-belum" style="color:var(--danger)">-</b></div>
-      </div>
-
+    <!-- LAYOUT UTAMA -->
+    <div class="main-grid">
+      <!-- KOLOM KIRI: KAMERA SCANNER QR + PENCARIAN NAMA CEPAT -->
       <div class="card">
-        <h3 class="section-label">➕ Registrasi Tamu Dadakan</h3>
-        <label class="field-label">Nama Lengkap Tamu *</label>
-        <input type="text" id="ots-nama" placeholder="Masukkan nama lengkap">
-
-        <div class="form-row-2">
-          <div>
-            <label class="field-label">Kategori</label>
-            <select id="ots-kategori">
-              <option value="Reguler">Reguler</option>
-              <option value="VIP">VIP</option>
-              <option value="Keluarga">Keluarga</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">Jumlah (Org)</label>
-            <input type="number" id="ots-kuota" value="1" min="1">
-          </div>
+        <div class="scanner-header">
+          <div class="scanner-title">Pemindai QR Undangan</div>
+          <span class="live-badge" id="cam-badge">Menyiapkan Kamera...</span>
         </div>
 
-        <label class="field-label">No. WhatsApp (Opsional)</label>
-        <input type="text" id="ots-wa" placeholder="0812...">
+        <div id="reader">
+          <span>Meminta izin akses kamera...</span>
+        </div>
 
-        <button class="btn-submit" id="btn-ots" onclick="simpanOTS()">Simpan & Check-In Sekarang</button>
+        <div id="cam-status"></div>
+
+        <div class="cam-toolbar">
+          <select id="camera-select" style="display:none;" onchange="gantiKamera()"></select>
+          <button class="btn-retry" id="btn-retry-cam" onclick="mulaiKameraOtomatis()">Coba Lagi Akses Kamera</button>
+        </div>
+
+        <!-- PENCARIAN TAMU UNDANGAN (Check-in Manual 1-Klik jika tamu lupa bawa QR) -->
+        <div class="quick-lookup">
+          <label class="field-label" for="search-guest">Cari Nama Undangan (Check-In Cepat Tanpa QR)</label>
+          <input type="text" id="search-guest" placeholder="Ketik nama atau ID tamu undangan..." oninput="filterDaftarTamu()" style="margin-bottom: 4px;">
+          <div id="lookup-results" class="lookup-results"></div>
+        </div>
+      </div>
+
+      <!-- KOLOM KANAN: STATISTIK & INPUT TAMU DADAKAN -->
+      <div class="side-stack">
+        <div class="stats">
+          <div class="stat-box"><small>Total</small><b id="st-total">-</b></div>
+          <div class="stat-box"><small>Hadir</small><b id="st-hadir" style="color:var(--success)">-</b></div>
+          <div class="stat-box"><small>Belum</small><b id="st-belum" style="color:var(--danger)">-</b></div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-label">Registrasi Tamu Dadakan</h3>
+          <label class="field-label" for="ots-nama">Nama Lengkap Tamu *</label>
+          <input type="text" id="ots-nama" placeholder="Masukkan nama lengkap" onkeydown="if(event.key==='Enter') simpanOTS()">
+
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="ots-kategori">Kategori</label>
+              <select id="ots-kategori">
+                <option value="Reguler">Reguler</option>
+                <option value="VIP">VIP</option>
+                <option value="Keluarga">Keluarga</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="ots-kuota">Jumlah (Org)</label>
+              <input type="number" id="ots-kuota" value="1" min="1">
+            </div>
+          </div>
+
+          <label class="field-label" for="ots-wa">No. WhatsApp (Opsional)</label>
+          <input type="text" id="ots-wa" placeholder="0812..." onkeydown="if(event.key==='Enter') simpanOTS()">
+
+          <button class="btn-submit" id="btn-ots" onclick="simpanOTS()">Simpan &amp; Check-In Instan</button>
+        </div>
       </div>
     </div>
-
   </div>
-</div>
 
-<!-- POPUP NOTIFIKASI HASIL SCAN -->
-<div id="modal">
-  <div class="modal-content" id="modal-box">
-    <h2 id="modal-title" style="margin-top:0;">Memproses...</h2>
-    <p id="modal-body" style="font-size:16px; line-height:1.5; margin-bottom:0;"></p>
-    <button class="btn-modal" onclick="tutupModal()">Lanjut Scan Berikutnya</button>
+  <!-- POPUP NOTIFIKASI HASIL SCAN -->
+  <div id="modal" onclick="if(event.target===this) tutupModal()">
+    <div class="modal-content" id="modal-box">
+      <p class="modal-eyebrow" id="modal-title">Selamat Datang</p>
+      <div id="modal-body"></div>
+      <button class="btn-modal" onclick="tutupModal()">Lanjut Scan Berikutnya</button>
+    </div>
   </div>
-</div>
 
-<script>
-  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzDm5sedltgvevzuHA6iM0BTmTEAXOjI81OkMRwh-mjVH-4Vt0/exec';
-  let API_URL = DEFAULT_API_URL;
-  let isScanning = true;
-  let html5QrCode = null;
-  let kameraAktif = false;
+  <div id="toast-bar" role="status"></div>
 
-  window.onload = function() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const paramApi = urlParams.get('api');
-    
-    if (paramApi) {
-      API_URL = paramApi;
-      localStorage.setItem('gas_api_url', paramApi);
-    } else {
-      API_URL = localStorage.getItem('gas_api_url') || DEFAULT_API_URL;
+  <script>
+    // ========================================================================
+    // 1. CONFIGURATION & IN-MEMORY CACHE FOR ZERO-LATENCY CHECK-IN
+    // ========================================================================
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzDm5sedltgvevzuHA6iM0BTmTEAXOjI81OkMRwh-mjVH-4Vt0/exec';
+    let API_URL = DEFAULT_API_URL;
+    let isScanning = true;
+    let html5QrCode = null;
+    let kameraAktif = false;
+
+    // Local Guest Cache: Map<ID_UPPERCASE, GuestObject>
+    let guestMap = new Map();
+    let localStats = { total: 0, hadir: 0, belum: 0 };
+    let pendingSyncCount = 0;
+    let autoCloseModalTimer = null;
+
+    // Web Audio Beep for Instant Tactile Feedback
+    let audioCtx = null;
+    function playBeep(type = 'success') {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'success') {
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(1174.66, audioCtx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.26);
+        } else {
+          osc.frequency.setValueAtTime(340, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.23);
+        }
+      } catch (e) {}
     }
 
-    document.getElementById('api-url-input').value = API_URL;
-    updateNavLinks();
-    muatInfoAwal();
-    
-    // Otomatis minta izin & nyalakan kamera saat halaman dimuat
-    mulaiKameraOtomatis();
-  };
-
-  function toggleSetup() {
-    const panel = document.getElementById('setup-panel');
-    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-  }
-
-  function simpanApiUrl() {
-    const val = document.getElementById('api-url-input').value.trim();
-    if (!val.startsWith('https://script.google.com/')) {
-      return alert('URL tidak valid! Pastikan diawali dengan https://script.google.com/...');
+    let toastTimeout;
+    function showToast(msg) {
+      const bar = document.getElementById('toast-bar');
+      bar.textContent = msg;
+      bar.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => bar.classList.remove('show'), 3200);
     }
-    API_URL = val;
-    localStorage.setItem('gas_api_url', val);
-    document.getElementById('setup-panel').style.display = 'none';
-    updateNavLinks();
-    muatInfoAwal();
-  }
 
-  function updateNavLinks() {
-    const encoded = encodeURIComponent(API_URL);
-    document.getElementById('link-welcome').href = 'welcome.html?api=' + encoded;
-    document.getElementById('link-doorprize').href = 'doorprize.html?api=' + encoded;
-  }
-
-  function callApi(paramsObj) {
-    return new Promise((resolve, reject) => {
-      const cbName = 'gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-      paramsObj.callback = cbName;
-      const query = new URLSearchParams(paramsObj).toString();
-      const script = document.createElement('script');
-      
-      const timeout = setTimeout(() => {
-        delete window[cbName];
-        script.remove();
-        reject(new Error('Timeout koneksi ke Google Apps Script'));
-      }, 15000);
-
-      window[cbName] = function(data) {
-        clearTimeout(timeout);
-        delete window[cbName];
-        script.remove();
-        resolve(data);
-      };
-
-      script.onerror = function() {
-        clearTimeout(timeout);
-        delete window[cbName];
-        script.remove();
-        reject(new Error('Gagal memuat script API'));
-      };
-
-      script.src = API_URL + '?' + query;
-      document.body.appendChild(script);
-    });
-  }
-
-  async function muatInfoAwal() {
-    try {
-      const data = await callApi({ action: 'info' });
-      if (data.status === 'OK') {
-        document.getElementById('judul-acara').innerText = data.info.namaAcara;
-        document.getElementById('sub-acara').innerText = data.info.tanggalLokasi;
-        renderStatistik(data.statistik);
+    function setSyncState(isSyncing, label) {
+      const pill = document.getElementById('sync-status');
+      const txt = document.getElementById('sync-text');
+      if (isSyncing) {
+        pill.classList.add('syncing');
+        txt.textContent = label || 'Menyinkronkan...';
       } else {
-        document.getElementById('sub-acara').innerText = 'Error: ' + data.pesan;
+        pill.classList.remove('syncing');
+        txt.textContent = label || 'Tersinkron';
       }
-    } catch (e) {
-      document.getElementById('judul-acara').innerText = 'Gagal Terhubung';
-      document.getElementById('sub-acara').innerText = 'Periksa koneksi internet atau pengaturan API';
-    }
-  }
-
-  function renderStatistik(stat) {
-    if (!stat) return;
-    document.getElementById('st-total').innerText = stat.total;
-    document.getElementById('st-hadir').innerText = stat.hadir;
-    document.getElementById('st-belum').innerText = stat.belum;
-  }
-
-  // Deteksi apakah perangkat adalah HP atau Tablet
-  function isMobileOrTablet() {
-    const ua = navigator.userAgent || '';
-    const isTouchMac = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
-    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || isTouchMac;
-  }
-
-  async function mulaiKameraOtomatis() {
-    const statusEl = document.getElementById('cam-status');
-    const retryBtn = document.getElementById('btn-retry-cam');
-    const badgeEl = document.getElementById('cam-badge');
-    
-    statusEl.innerText = '';
-    retryBtn.style.display = 'none';
-    badgeEl.innerText = 'Meminta Izin...';
-
-    if (!html5QrCode) {
-      html5QrCode = new Html5Qrcode("reader");
     }
 
-    try {
-      const devices = await Html5Qrcode.getCameras();
-      if (!devices || devices.length === 0) {
-        statusEl.innerText = 'Kamera tidak ditemukan pada perangkat ini.';
-        badgeEl.innerText = 'Kamera Tidak Ada';
+    // ========================================================================
+    // 2. INITIALIZATION & FAST PARALLEL PREFETCH
+    // ========================================================================
+    window.onload = function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramApi = urlParams.get('api');
+
+      if (paramApi) {
+        API_URL = paramApi;
+        localStorage.setItem('gas_api_url', paramApi);
+      } else {
+        API_URL = localStorage.getItem('gas_api_url') || DEFAULT_API_URL;
+      }
+
+      document.getElementById('api-url-input').value = API_URL;
+      updateNavLinks();
+
+      // Hydrate from localStorage immediately if available for zero wait on reload
+      hydrateLocalCache();
+
+      // Fetch fresh info & full guest list in parallel
+      muatDataLengkap();
+
+      // Start camera immediately
+      mulaiKameraOtomatis();
+    };
+
+    function hydrateLocalCache() {
+      try {
+        const cachedGuests = JSON.parse(localStorage.getItem('cached_guests_v1') || '[]');
+        if (Array.isArray(cachedGuests) && cachedGuests.length > 0) {
+          cachedGuests.forEach(g => {
+            if (g.id) guestMap.set(String(g.id).trim().toUpperCase(), g);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem('cached_guests_v1', JSON.stringify(Array.from(guestMap.values())));
+      } catch (e) {}
+    }
+
+    function toggleSetup() {
+      const panel = document.getElementById('setup-panel');
+      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function simpanApiUrl() {
+      const val = document.getElementById('api-url-input').value.trim();
+      if (!val.startsWith('https://script.google.com/')) {
+        showToast('URL tidak valid! Harus diawali https://script.google.com/...');
+        return;
+      }
+      API_URL = val;
+      localStorage.setItem('gas_api_url', val);
+      document.getElementById('setup-panel').style.display = 'none';
+      updateNavLinks();
+      muatDataLengkap();
+      showToast('Koneksi API diperbarui');
+    }
+
+    function updateNavLinks() {
+      const encoded = encodeURIComponent(API_URL);
+      document.getElementById('link-welcome').href = 'welcome.html?api=' + encoded;
+      document.getElementById('link-doorprize').href = 'doorprize.html?api=' + encoded;
+    }
+
+    // Fast Fetch with JSONP fallback for Google Apps Script compatibility
+    async function callApiFast(paramsObj, timeoutMs = 12000) {
+      const query = new URLSearchParams(paramsObj).toString();
+      const url = `${API_URL}?${query}`;
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          return await res.json();
+        }
+      } catch (fetchErr) {
+        // Fallback to JSONP if CORS or redirect blocks fetch
+      }
+
+      return new Promise((resolve, reject) => {
+        const cbName = 'gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const jsonpParams = new URLSearchParams({ ...paramsObj, callback: cbName }).toString();
+        const script = document.createElement('script');
+
+        const timeout = setTimeout(() => {
+          delete window[cbName];
+          script.remove();
+          reject(new Error('Timeout koneksi ke server'));
+        }, timeoutMs);
+
+        window[cbName] = function(data) {
+          clearTimeout(timeout);
+          delete window[cbName];
+          script.remove();
+          resolve(data);
+        };
+
+        script.onerror = function() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          script.remove();
+          reject(new Error('Gagal memuat script API'));
+        };
+
+        script.src = `${API_URL}?${jsonpParams}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function muatDataLengkap() {
+      setSyncState(true, 'Memuat data...');
+      try {
+        const [infoRes, listRes] = await Promise.allSettled([
+          callApiFast({ action: 'info' }),
+          callApiFast({ action: 'list' })
+        ]);
+
+        if (infoRes.status === 'fulfilled' && infoRes.value.status === 'OK') {
+          const data = infoRes.value;
+          document.getElementById('judul-acara').textContent = data.info.namaAcara;
+          document.getElementById('sub-acara').textContent = data.info.tanggalLokasi;
+          if (data.statistik) {
+            localStats = { ...data.statistik };
+            renderStatistik(localStats);
+          }
+        }
+
+        // Cache guest list for instant <50ms QR verification & quick search
+        if (listRes.status === 'fulfilled' && listRes.value.status === 'OK') {
+          const daftar = listRes.value.tamu || listRes.value.data || listRes.value.kandidat || [];
+          if (Array.isArray(daftar) && daftar.length > 0) {
+            daftar.forEach(g => {
+              if (g.id) {
+                const key = String(g.id).trim().toUpperCase();
+                const existing = guestMap.get(key);
+                // Preserve local optimistic check-in if server hasn't caught up yet
+                const isHadir = (existing && existing.hadir) || Boolean(g.hadir || g.waktu || g.status === 'Hadir');
+                guestMap.set(key, {
+                  id: g.id,
+                  nama: g.nama,
+                  kategori: g.kategori || 'Reguler',
+                  kuota: g.kuota || 1,
+                  hadir: isHadir,
+                  jam: (existing && existing.jam) || g.waktu || ''
+                });
+              }
+            });
+            saveLocalCache();
+            filterDaftarTamu();
+          }
+        }
+        setSyncState(false, guestMap.size > 0 ? `${guestMap.size} Tamu Siap` : 'Terhubung');
+      } catch (e) {
+        setSyncState(false, 'Mode Offline');
+      }
+    }
+
+    function renderStatistik(stat) {
+      if (!stat) return;
+      document.getElementById('st-total').textContent = stat.total;
+      document.getElementById('st-hadir').textContent = stat.hadir;
+      document.getElementById('st-belum').textContent = stat.belum;
+    }
+
+    // ========================================================================
+    // 3. CAMERA & HIGH-SPEED QR SCANNER
+    // ========================================================================
+    function isMobileOrTablet() {
+      const ua = navigator.userAgent || '';
+      const isTouchMac = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || isTouchMac;
+    }
+
+    async function mulaiKameraOtomatis() {
+      const statusEl = document.getElementById('cam-status');
+      const retryBtn = document.getElementById('btn-retry-cam');
+      const badgeEl = document.getElementById('cam-badge');
+
+      statusEl.textContent = '';
+      retryBtn.style.display = 'none';
+      badgeEl.textContent = 'Meminta Izin...';
+
+      if (!html5QrCode) {
+        // Enable native BarcodeDetector when supported for dramatically faster QR reads
+        html5QrCode = new Html5Qrcode("reader", {
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+          verbose: false
+        });
+      }
+
+      try {
+        const devices = await Html5Qrcode.getCameras();
+        if (!devices || devices.length === 0) {
+          statusEl.textContent = 'Kamera tidak ditemukan pada perangkat ini.';
+          badgeEl.textContent = 'Kamera Tidak Ada';
+          return;
+        }
+
+        const select = document.getElementById('camera-select');
+        select.innerHTML = '';
+        devices.forEach((dev, idx) => {
+          const opt = document.createElement('option');
+          opt.value = dev.id;
+          opt.text = dev.label || `Kamera ${idx + 1}`;
+          select.appendChild(opt);
+        });
+
+        if (devices.length > 1) {
+          select.style.display = 'block';
+        }
+
+        let selectedDevice = devices[0];
+        let isFront = false;
+
+        if (isMobileOrTablet()) {
+          const frontCam = devices.find(d => {
+            const lbl = (d.label || '').toLowerCase();
+            return lbl.includes('front') || lbl.includes('depan') || lbl.includes('user') || lbl.includes('selfie') || lbl.includes('facetime');
+          });
+          if (frontCam) {
+            selectedDevice = frontCam;
+            isFront = true;
+          }
+        }
+
+        select.value = selectedDevice.id;
+        jalankanStream(selectedDevice.id, isFront);
+      } catch (err) {
+        badgeEl.textContent = 'Izin Ditolak';
+        statusEl.textContent = 'Akses kamera belum diizinkan. Klik Izinkan pada browser lalu tekan tombol di bawah.';
+        retryBtn.style.display = 'inline-block';
+      }
+    }
+
+    function jalankanStream(cameraId, isFrontCam) {
+      const statusEl = document.getElementById('cam-status');
+      const badgeEl = document.getElementById('cam-badge');
+      const readerEl = document.getElementById('reader');
+
+      readerEl.classList.toggle('mirrored', isFrontCam);
+
+      html5QrCode.start(
+        cameraId,
+        {
+          fps: 20, // Higher FPS for near-instant QR capture
+          qrbox: function(viewfinderWidth, viewfinderHeight) {
+            const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+            const boxSize = Math.floor(minEdge * 0.72);
+            return { width: Math.max(boxSize, 190), height: Math.max(boxSize, 190) };
+          }
+        },
+        (decodedText) => {
+          if (!isScanning) return;
+          isScanning = false;
+          kirimCheckIn(decodedText);
+        },
+        () => {}
+      ).then(() => {
+        kameraAktif = true;
+        statusEl.textContent = '';
+        badgeEl.textContent = 'Kamera Aktif';
+      }).catch(err => {
+        badgeEl.textContent = 'Gagal';
+        statusEl.textContent = 'Gagal menyalakan kamera: ' + err;
+        document.getElementById('btn-retry-cam').style.display = 'inline-block';
+      });
+    }
+
+    function gantiKamera() {
+      const select = document.getElementById('camera-select');
+      const camId = select.value;
+      const label = (select.options[select.selectedIndex]?.text || '').toLowerCase();
+      const isFront = label.includes('front') || label.includes('depan') || label.includes('user') || label.includes('facetime');
+
+      if (kameraAktif) {
+        html5QrCode.stop().then(() => jalankanStream(camId, isFront));
+      } else {
+        jalankanStream(camId, isFront);
+      }
+    }
+
+    // ========================================================================
+    // 4. INSTANT OPTIMISTIC CHECK-IN (NO WAITING FOR SERVER ROUNDTRIP)
+    // ========================================================================
+    function getCurrentJam() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    async function kirimCheckIn(rawId) {
+      const cleanId = String(rawId || '').trim();
+      const key = cleanId.toUpperCase();
+      const cachedGuest = guestMap.get(key);
+      const jamSekarang = getCurrentJam();
+
+      // CASE A: Guest found in local cache -> INSTANT ZERO-LATENCY RESPONSE!
+      if (cachedGuest) {
+        if (cachedGuest.hadir) {
+          playBeep('warning');
+          tampilModal(
+            'Sudah Check-In',
+            `<div class="modal-guest-name">${escapeHtml(cachedGuest.nama)}</div>
+             <div class="modal-badge">Tercatat hadir pukul ${escapeHtml(cachedGuest.jam || 'sebelumnya')}</div>`,
+            'duplikat'
+          );
+          return;
+        }
+
+        // Optimistically mark as checked-in immediately
+        cachedGuest.hadir = true;
+        cachedGuest.jam = jamSekarang;
+        guestMap.set(key, cachedGuest);
+        saveLocalCache();
+        filterDaftarTamu();
+
+        // Update stats immediately
+        localStats.hadir = (Number(localStats.hadir) || 0) + 1;
+        localStats.belum = Math.max(0, (Number(localStats.belum) || 1) - 1);
+        renderStatistik(localStats);
+
+        playBeep('success');
+        tampilModal(
+          'Selamat Datang',
+          `<div class="modal-guest-name">${escapeHtml(cachedGuest.nama)}</div>
+           <div class="modal-badge">${escapeHtml(cachedGuest.kategori)} (${cachedGuest.kuota} Org) &bull; ${jamSekarang} WIB</div>`,
+          'sukses'
+        );
+
+        // Sync to Google Sheets in the background without blocking UI
+        syncCheckInBackground(cleanId, key);
         return;
       }
 
-      const select = document.getElementById('camera-select');
-      select.innerHTML = '';
-      devices.forEach((dev, idx) => {
-        const opt = document.createElement('option');
-        opt.value = dev.id;
-        opt.text = dev.label || `Kamera ${idx + 1}`;
-        select.appendChild(opt);
-      });
+      // CASE B: Cache not ready or unknown QR ID -> Direct fast API call
+      tampilModal('Memverifikasi...', `<p style="color:var(--text-muted); margin-top:8px;">Mengecek kode undangan <b>${escapeHtml(cleanId)}</b>...</p>`, '');
+      try {
+        const res = await callApiFast({ action: 'checkin', id: cleanId });
+        if (res.status === 'SUKSES') {
+          playBeep('success');
+          guestMap.set(key, {
+            id: cleanId,
+            nama: res.nama,
+            kategori: res.kategori || 'Reguler',
+            kuota: res.kuota || 1,
+            hadir: true,
+            jam: res.jam || jamSekarang
+          });
+          saveLocalCache();
+          tampilModal(
+            'Selamat Datang',
+            `<div class="modal-guest-name">${escapeHtml(res.nama)}</div>
+             <div class="modal-badge">${escapeHtml(res.kategori)} (${res.kuota} Org) &bull; ${escapeHtml(res.jam)}</div>`,
+            'sukses'
+          );
+          if (res.statistik) {
+            localStats = { ...res.statistik };
+            renderStatistik(localStats);
+          }
+        } else if (res.status === 'DUPLIKAT') {
+          playBeep('warning');
+          tampilModal(
+            'Sudah Check-In',
+            `<div class="modal-guest-name">${escapeHtml(res.nama)}</div>
+             <div class="modal-badge">${escapeHtml(res.pesan)}</div>`,
+            'duplikat'
+          );
+        } else {
+          playBeep('warning');
+          tampilModal(
+            'Kode Tidak Valid',
+            `<p style="color:var(--text-muted); margin-top:8px;">${escapeHtml(res.pesan || 'QR Code tidak terdaftar.')}</p>`,
+            'error'
+          );
+        }
+      } catch (e) {
+        playBeep('warning');
+        tampilModal(
+          'Koneksi Terganggu',
+          `<p style="color:var(--text-muted); margin-top:8px;">Gagal terhubung ke server. Periksa koneksi internet Anda.</p>`,
+          'error'
+        );
+      }
+    }
 
-      if (devices.length > 1) {
-        select.style.display = 'block';
+    async function syncCheckInBackground(id, key) {
+      pendingSyncCount++;
+      setSyncState(true, `Menyimpan (${pendingSyncCount})...`);
+      try {
+        const res = await callApiFast({ action: 'checkin', id: id });
+        if (res && res.statistik) {
+          localStats = { ...res.statistik };
+          renderStatistik(localStats);
+        }
+      } catch (e) {
+        console.warn('Background sync retry queued for:', id);
+        // Retry once after 3 seconds if connection hiccuped
+        setTimeout(() => {
+          callApiFast({ action: 'checkin', id: id }).catch(() => {});
+        }, 3000);
+      } finally {
+        pendingSyncCount = Math.max(0, pendingSyncCount - 1);
+        if (pendingSyncCount === 0) {
+          setSyncState(false, 'Tersinkron');
+        }
+      }
+    }
+
+    // ========================================================================
+    // 5. QUICK GUEST LOOKUP (MANUAL CHECK-IN FOR INVITED GUESTS)
+    // ========================================================================
+    function filterDaftarTamu() {
+      const q = (document.getElementById('search-guest').value || '').trim().toLowerCase();
+      const container = document.getElementById('lookup-results');
+      if (!q || guestMap.size === 0) {
+        container.innerHTML = '';
+        return;
       }
 
-      // Pilih kamera depan secara otomatis jika dibuka di HP atau Tablet
-      let selectedDevice = devices[0];
-      let isFront = false;
-
-      if (isMobileOrTablet()) {
-        const frontCam = devices.find(d => {
-          const lbl = (d.label || '').toLowerCase();
-          return lbl.includes('front') || lbl.includes('depan') || lbl.includes('user') || lbl.includes('selfie') || lbl.includes('facetime');
-        });
-        if (frontCam) {
-          selectedDevice = frontCam;
-          isFront = true;
+      const matches = [];
+      for (const guest of guestMap.values()) {
+        if (
+          (guest.nama && guest.nama.toLowerCase().includes(q)) ||
+          (guest.id && String(guest.id).toLowerCase().includes(q))
+        ) {
+          matches.push(guest);
+          if (matches.length >= 6) break;
         }
       }
 
-      select.value = selectedDevice.id;
-      jalankanStream(selectedDevice.id, isFront);
-    } catch (err) {
-      badgeEl.innerText = 'Izin Ditolak';
-      statusEl.innerText = 'Akses kamera belum diizinkan. Klik Izinkan (Allow) pada browser lalu tekan tombol di bawah.';
-      retryBtn.style.display = 'inline-block';
-    }
-  }
-
-  function jalankanStream(cameraId, isFrontCam) {
-    const statusEl = document.getElementById('cam-status');
-    const badgeEl = document.getElementById('cam-badge');
-    const readerEl = document.getElementById('reader');
-
-    if (isFrontCam) {
-      readerEl.classList.add('mirrored');
-    } else {
-      readerEl.classList.remove('mirrored');
-    }
-
-    html5QrCode.start(
-      cameraId,
-      {
-        fps: 12,
-        qrbox: function(viewfinderWidth, viewfinderHeight) {
-          const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-          const boxSize = Math.floor(minEdge * 0.68);
-          return { width: Math.max(boxSize, 180), height: Math.max(boxSize, 180) };
-        }
-      },
-      (decodedText) => {
-        if (!isScanning) return;
-        isScanning = false;
-        kirimCheckIn(decodedText);
-      },
-      () => {}
-    ).then(() => {
-      kameraAktif = true;
-      statusEl.innerText = '';
-      badgeEl.innerText = '● Kamera Aktif';
-    }).catch(err => {
-      badgeEl.innerText = 'Gagal';
-      statusEl.innerText = 'Gagal menyalakan kamera: ' + err;
-      document.getElementById('btn-retry-cam').style.display = 'inline-block';
-    });
-  }
-
-  function gantiKamera() {
-    const select = document.getElementById('camera-select');
-    const camId = select.value;
-    const label = (select.options[select.selectedIndex]?.text || '').toLowerCase();
-    const isFront = label.includes('front') || label.includes('depan') || label.includes('user') || label.includes('facetime');
-
-    if (kameraAktif) {
-      html5QrCode.stop().then(() => jalankanStream(camId, isFront));
-    } else {
-      jalankanStream(camId, isFront);
-    }
-  }
-
-  async function kirimCheckIn(id) {
-    tampilModal('Memverifikasi...', 'Menghubungkan ke database...', '');
-    try {
-      const res = await callApi({ action: 'checkin', id: id });
-      if (res.status === 'SUKSES') {
-        tampilModal('✅ SELAMAT DATANG', `<b>${res.nama}</b><br>Kategori: ${res.kategori} (${res.kuota} Org)<br><small>Check-in: ${res.jam}</small>`, 'sukses');
-        renderStatistik(res.statistik);
-      } else if (res.status === 'DUPLIKAT') {
-        tampilModal('⚠️ SUDAH CHECK-IN', `<b>${res.nama}</b><br>${res.pesan}`, 'duplikat');
-      } else {
-        tampilModal('❌ TIDAK VALID', res.pesan, 'error');
+      if (matches.length === 0) {
+        container.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted); padding:8px 4px;">Tidak ditemukan di daftar undangan. Gunakan form <b>Registrasi Tamu Dadakan</b> di sebelah kanan.</div>`;
+        return;
       }
-    } catch (e) {
-      tampilModal('❌ KONEKSI GAGAL', 'Gagal terhubung ke server. Periksa koneksi internet Anda.', 'error');
+
+      container.innerHTML = matches.map(g => {
+        const btnHtml = g.hadir
+          ? `<span class="btn-quick-checkin done">Hadir ${escapeHtml(g.jam || '')}</span>`
+          : `<button class="btn-quick-checkin" onclick="kirimCheckIn('${escapeHtml(g.id)}')">Check-In</button>`;
+        return `
+          <div class="lookup-item">
+            <div>
+              <div class="lookup-name">${escapeHtml(g.nama)}</div>
+              <div class="lookup-meta">${escapeHtml(g.id)} &bull; ${escapeHtml(g.kategori)} (${g.kuota} Org)</div>
+            </div>
+            ${btnHtml}
+          </div>
+        `;
+      }).join('');
     }
-  }
 
-  async function simpanOTS() {
-    const nama = document.getElementById('ots-nama').value.trim();
-    if (!nama) return alert('Nama tamu wajib diisi!');
-    const btn = document.getElementById('btn-ots');
-    btn.disabled = true; btn.innerText = 'Menyimpan...';
+    // ========================================================================
+    // 6. FAST OPTIMISTIC WALK-IN (OTS) REGISTRATION
+    // ========================================================================
+    async function simpanOTS() {
+      const namaInput = document.getElementById('ots-nama');
+      const nama = namaInput.value.trim();
+      if (!nama) {
+        showToast('Nama tamu wajib diisi!');
+        namaInput.focus();
+        return;
+      }
 
-    try {
-      const res = await callApi({
-        action: 'ots',
-        nama: nama,
-        kategori: document.getElementById('ots-kategori').value,
-        kuota: document.getElementById('ots-kuota').value,
-        wa: document.getElementById('ots-wa').value
-      });
-      document.getElementById('ots-nama').value = '';
+      const kategori = document.getElementById('ots-kategori').value;
+      const kuota = document.getElementById('ots-kuota').value || '1';
+      const wa = document.getElementById('ots-wa').value.trim();
+      const jamSekarang = getCurrentJam();
+
+      // Instant UI Reset & Confirmation so queue moves immediately
+      namaInput.value = '';
       document.getElementById('ots-wa').value = '';
-      tampilModal('✅ TAMU DADAKAN TERCATAT', `<b>${res.nama}</b><br>ID Baru: ${res.id}`, 'sukses');
-      renderStatistik(res.statistik);
-    } catch (e) {
-      alert('Gagal menyimpan data.');
+      document.getElementById('ots-kuota').value = '1';
+
+      localStats.total = (Number(localStats.total) || 0) + 1;
+      localStats.hadir = (Number(localStats.hadir) || 0) + 1;
+      renderStatistik(localStats);
+
+      playBeep('success');
+      tampilModal(
+        'Tamu Dadakan Tercatat',
+        `<div class="modal-guest-name">${escapeHtml(nama)}</div>
+         <div class="modal-badge">${escapeHtml(kategori)} (${escapeHtml(kuota)} Org) &bull; ${jamSekarang} WIB</div>`,
+        'sukses'
+      );
+
+      // Background save to Google Sheets
+      pendingSyncCount++;
+      setSyncState(true, `Menyimpan OTS (${pendingSyncCount})...`);
+
+      try {
+        const res = await callApiFast({
+          action: 'ots',
+          nama: nama,
+          kategori: kategori,
+          kuota: kuota,
+          wa: wa
+        });
+
+        if (res && res.status === 'OK') {
+          if (res.id) {
+            guestMap.set(String(res.id).trim().toUpperCase(), {
+              id: res.id,
+              nama: res.nama || nama,
+              kategori: kategori,
+              kuota: Number(kuota) || 1,
+              hadir: true,
+              jam: jamSekarang
+            });
+            saveLocalCache();
+          }
+          if (res.statistik) {
+            localStats = { ...res.statistik };
+            renderStatistik(localStats);
+          }
+        }
+      } catch (e) {
+        showToast('Tersimpan lokal, gagal sinkron ke server.');
+      } finally {
+        pendingSyncCount = Math.max(0, pendingSyncCount - 1);
+        if (pendingSyncCount === 0) {
+          setSyncState(false, 'Tersinkron');
+        }
+      }
     }
-    btn.disabled = false; btn.innerText = 'Simpan & Check-In Sekarang';
-  }
 
-  function tampilModal(judul, isi, tipe) {
-    const box = document.getElementById('modal-box');
-    box.className = 'modal-content ' + tipe;
-    document.getElementById('modal-title').innerText = judul;
-    document.getElementById('modal-body').innerHTML = isi;
-    document.getElementById('modal').style.display = 'flex';
-  }
+    // ========================================================================
+    // 7. MODAL & HELPERS
+    // ========================================================================
+    function tampilModal(judul, isiHtml, tipe) {
+      const box = document.getElementById('modal-box');
+      box.className = 'modal-content ' + tipe;
+      document.getElementById('modal-title').textContent = judul;
+      document.getElementById('modal-body').innerHTML = isiHtml;
+      document.getElementById('modal').style.display = 'flex';
 
-  function tutupModal() {
-    document.getElementById('modal').style.display = 'none';
-    isScanning = true;
-  }
-</script>
+      clearTimeout(autoCloseModalTimer);
+      // Auto-dismiss success modal after 2.4s so scanner is ready for next guest quickly
+      if (tipe === 'sukses') {
+        autoCloseModalTimer = setTimeout(tutupModal, 2400);
+      }
+    }
+
+    function tutupModal() {
+      clearTimeout(autoCloseModalTimer);
+      document.getElementById('modal').style.display = 'none';
+      // Small cooldown (350ms) prevents accidental double-scan of the exact same QR
+      setTimeout(() => {
+        isScanning = true;
+      }, 350);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
 </body>
 </html>
