@@ -33,10 +33,8 @@
     .btn-submit { width: 100%; padding: 14px; background: #16a34a; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
     #cam-status { font-size: 13px; color: #dc2626; margin-top: 8px; text-align: center; }
 
-    /* Setup Panel */
     #setup-panel { background: #fffbeb; border: 1px solid #f59e0b; }
 
-    /* Modal Pop-up Hasil Scan */
     #modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 999; }
     .modal-content { background: white; padding: 25px; border-radius: 16px; width: 85%; max-width: 360px; text-align: center; }
     .sukses { border-top: 10px solid #16a34a; }
@@ -49,18 +47,17 @@
 
   <div class="header">
     <button class="btn-setting" onclick="toggleSetup()">⚙️ API</button>
-    <h2 id="judul-acara">Sistem Buku Tamu QR</h2>
-    <small id="sub-acara">Hubungkan ke Google Sheets Anda</small>
+    <h2 id="judul-acara">Memuat Acara...</h2>
+    <small id="sub-acara">Menghubungkan ke database...</small>
     <div class="nav-links">
       <a href="welcome.html" id="link-welcome" target="_blank">📺 Layar TV</a>
       <a href="doorprize.html" id="link-doorprize" target="_blank">🎉 Doorprize</a>
     </div>
   </div>
 
-  <!-- PANEL KONEKSI API GOOGLE SHEETS -->
   <div id="setup-panel" class="card" style="display:none;">
     <h4 style="margin-top:0;">🔗 Koneksi Google Apps Script</h4>
-    <p style="font-size:13px; color:#555;">Tempelkan URL Web App dari Google Sheets (Menu: <b>⚙️ Sistem Acara &rarr; 4. Lihat URL API</b>):</p>
+    <p style="font-size:13px; color:#555;">URL Web App API Anda:</p>
     <input type="url" id="api-url-input" placeholder="https://script.google.com/macros/s/.../exec">
     <button class="btn-submit" onclick="simpanApiUrl()" style="background:#0f172a;">Simpan & Hubungkan</button>
   </div>
@@ -76,12 +73,8 @@
     <button class="tab-btn" onclick="switchTab('ots', this)">➕ Tamu Dadakan</button>
   </div>
 
-  <!-- TAB 1: SCANNER -->
   <div id="tab-scan" class="card">
-    <div id="reader">
-      <span>Klik "Aktifkan Kamera" di bawah</span>
-    </div>
-    
+    <div id="reader"><span>Klik "Aktifkan Kamera" di bawah</span></div>
     <div id="cam-status"></div>
 
     <div class="cam-controls">
@@ -102,7 +95,6 @@
     </div>
   </div>
 
-  <!-- TAB 2: TAMU DADAKAN -->
   <div id="tab-ots" class="card" style="display:none;">
     <label>Nama Lengkap Tamu *</label>
     <input type="text" id="ots-nama" placeholder="Masukkan nama tamu">
@@ -121,7 +113,6 @@
 
 </div>
 
-<!-- POPUP NOTIFIKASI -->
 <div id="modal">
   <div class="modal-content" id="modal-box">
     <h2 id="modal-title">Memproses...</h2>
@@ -149,13 +140,8 @@
     }
 
     document.getElementById('api-url-input').value = API_URL;
-
-    if (!API_URL) {
-      document.getElementById('setup-panel').style.display = 'block';
-    } else {
-      updateNavLinks();
-      muatInfoAwal();
-    }
+    updateNavLinks();
+    muatInfoAwal();
   };
 
   function toggleSetup() {
@@ -181,14 +167,37 @@
     document.getElementById('link-doorprize').href = 'doorprize.html?api=' + encoded;
   }
 
-  async function callApi(paramsObj) {
-    if (!API_URL) {
-      toggleSetup();
-      throw new Error('URL API belum diatur');
-    }
-    const query = new URLSearchParams(paramsObj).toString();
-    const res = await fetch(API_URL + '?' + query);
-    return await res.json();
+  // FUNGSI KONEKSI JSONP ANTI-CORS
+  function callApi(paramsObj) {
+    return new Promise((resolve, reject) => {
+      const cbName = 'gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      paramsObj.callback = cbName;
+      const query = new URLSearchParams(paramsObj).toString();
+      const script = document.createElement('script');
+      
+      const timeout = setTimeout(() => {
+        delete window[cbName];
+        script.remove();
+        reject(new Error('Timeout koneksi ke Google Apps Script'));
+      }, 15000);
+
+      window[cbName] = function(data) {
+        clearTimeout(timeout);
+        delete window[cbName];
+        script.remove();
+        resolve(data);
+      };
+
+      script.onerror = function() {
+        clearTimeout(timeout);
+        delete window[cbName];
+        script.remove();
+        reject(new Error('Gagal memuat script API'));
+      };
+
+      script.src = API_URL + '?' + query;
+      document.body.appendChild(script);
+    });
   }
 
   async function muatInfoAwal() {
@@ -198,9 +207,12 @@
         document.getElementById('judul-acara').innerText = data.info.namaAcara;
         document.getElementById('sub-acara').innerText = data.info.tanggalLokasi;
         renderStatistik(data.statistik);
+      } else {
+        document.getElementById('sub-acara').innerText = 'Error: ' + data.pesan;
       }
     } catch (e) {
-      console.error(e);
+      document.getElementById('judul-acara').innerText = 'Gagal Terhubung';
+      document.getElementById('sub-acara').innerText = 'Cek pengaturan Deploy > Anyone di Apps Script';
     }
   }
 
@@ -214,10 +226,7 @@
   function mulaiKamera() {
     const statusEl = document.getElementById('cam-status');
     statusEl.innerText = "Meminta izin kamera...";
-    
-    if (!html5QrCode) {
-      html5QrCode = new Html5Qrcode("reader");
-    }
+    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
 
     Html5Qrcode.getCameras().then(devices => {
       if (devices && devices.length > 0) {
@@ -234,12 +243,11 @@
         const backCam = devices.find(d => d.label.toLowerCase().includes('back') || d.label.toLowerCase().includes('belakang'));
         const selectedId = backCam ? backCam.id : devices[devices.length - 1].id;
         select.value = selectedId;
-
         jalankanStream(selectedId);
       } else {
         statusEl.innerText = "Kamera tidak ditemukan di perangkat ini.";
       }
-    }).catch(err => {
+    }).catch(() => {
       statusEl.innerText = "Izin kamera ditolak browser. Pastikan klik Izinkan (Allow) pada ikon gembok URL.";
     });
   }
@@ -321,7 +329,7 @@
         tampilModal('❌ TIDAK VALID', res.pesan, 'error');
       }
     } catch (e) {
-      tampilModal('❌ KONEKSI GAGAL', 'Pastikan URL API sudah benar dan internet aktif.', 'error');
+      tampilModal('❌ KONEKSI GAGAL', 'Pastikan script sudah di-deploy sebagai versi baru & akses Anyone.', 'error');
     }
     document.getElementById('manual-id').value = '';
   }
