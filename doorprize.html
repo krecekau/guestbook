@@ -45,16 +45,24 @@
     let kandidat = [];
     let intervalAcak;
 
+    function callApi(paramsObj) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'gas_d_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        paramsObj.callback = cbName;
+        const query = new URLSearchParams(paramsObj).toString();
+        const script = document.createElement('script');
+        window[cbName] = function(data) { delete window[cbName]; script.remove(); resolve(data); };
+        script.onerror = function() { delete window[cbName]; script.remove(); reject(); };
+        script.src = API_URL + '?' + query;
+        document.body.appendChild(script);
+      });
+    }
+
     window.onload = muatKandidat;
 
     async function muatKandidat() {
-      if (!API_URL) {
-        document.getElementById('display-detail').innerText = 'URL API belum diatur! Buka index.html untuk mengatur koneksi.';
-        return;
-      }
       try {
-        const res = await fetch(API_URL + '?action=kandidat');
-        const data = await res.json();
+        const data = await callApi({ action: 'kandidat' });
         if (data.status === 'OK') {
           document.getElementById('acara').innerText = data.info.namaAcara;
           kandidat = data.kandidat;
@@ -67,7 +75,6 @@
 
     function mulaiUndian() {
       if (kandidat.length === 0) return alert('Belum ada tamu hadir atau semua sudah menang!');
-      
       const btn = document.getElementById('btn-undi');
       btn.disabled = true;
       btn.innerText = 'MENGACAK...';
@@ -90,13 +97,7 @@
     async function tentukanPemenang(pemenang) {
       document.getElementById('display-nama').style.color = '#16a34a';
       document.getElementById('display-detail').innerText = `SELAMAT! (${pemenang.id} - ${pemenang.kategori})`;
-      
-      try {
-        await fetch(API_URL + '?action=menang&row=' + pemenang.row);
-      } catch (e) {
-        console.error(e);
-      }
-      
+      try { await callApi({ action: 'menang', row: pemenang.row }); } catch (e) {}
       const btn = document.getElementById('btn-undi');
       btn.disabled = false;
       btn.innerText = 'ACAK PEMENANG BERIKUTNYA';
