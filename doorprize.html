@@ -40,7 +40,8 @@
 
   <script>
     const urlParams = new URLSearchParams(window.location.search);
-    const API_URL = urlParams.get('api') || localStorage.getItem('gas_api_url') || '';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzDm5sedltgvevzuHA6iM0BTmTEAXOjI81OkMRwh-mjVH-4Vt0/exec';
+    const API_URL = urlParams.get('api') || localStorage.getItem('gas_api_url') || DEFAULT_API_URL;
     let kandidat = [];
     let intervalAcak;
 
