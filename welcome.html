@@ -431,12 +431,8 @@
       nameSpan.className = 'bubble-name';
       nameSpan.textContent = guest.nama;
 
-      const metaSpan = document.createElement('span');
-      metaSpan.className = 'bubble-meta';
-      const paxText = guest.kuota > 1 ? `${guest.kuota} Org` : 'Hadir';
-      metaSpan.textContent = guest.waktu ? `${paxText} • ${guest.waktu}` : paxText;
-
-      bubble.append(dot, nameSpan, metaSpan);
+      
+      bubble.append(dot, nameSpan);
       bubbleStage.appendChild(bubble);
 
       setTimeout(() => {
