@@ -131,7 +131,8 @@
 </div>
 
 <script>
-  let API_URL = '';
+  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzDm5sedltgvevzuHA6iM0BTmTEAXOjI81OkMRwh-mjVH-4Vt0/exec';
+  let API_URL = DEFAULT_API_URL;
   let isScanning = true;
   let html5QrCode = null;
   let kameraAktif = false;
@@ -144,7 +145,7 @@
       API_URL = paramApi;
       localStorage.setItem('gas_api_url', paramApi);
     } else {
-      API_URL = localStorage.getItem('gas_api_url') || '';
+      API_URL = localStorage.getItem('gas_api_url') || DEFAULT_API_URL;
     }
 
     document.getElementById('api-url-input').value = API_URL;
